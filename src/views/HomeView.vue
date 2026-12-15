@@ -1,99 +1,277 @@
 <script setup lang="ts">
-import type User from '@/domain/User';
-import http from '@/http';
-import UserService from '@/service/UserService';
-import AppNav from '@/components/AppNav.vue';
-import HelloWorld from '@/components/HelloWorld.vue';
-import TheWelcome from '@/components/TheWelcome.vue';
-import { ref } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { RouterLink } from 'vue-router'
 
-const user = ref<User>();
-const userService = new UserService(http);
-const authStore = useAuthStore();
-
-if (authStore.token) {
-  userService.me().then(found => user.value = found).catch(() => { /* 401 handled by http interceptor */ });
-}
+const exampleNick = 'exemplo'
+const mockLinks = [
+  { url: 'https://github.com', label: 'Meu GitHub' },
+  { url: 'https://twitter.com', label: 'Meu Twitter' },
+  { url: 'https://linkedin.com', label: 'Meu LinkedIn' },
+]
 </script>
 
 <template>
-  <header>
-    <img alt="Logo Central de Links" class="logo" src="@/assets/central-meme.jpg" height="125" />
+  <div class="landing">
+    <section class="hero">
+      <h1 class="hero__title">Todos os seus links numa página só.</h1>
+      <p class="hero__subtitle">
+        Crie um perfil público com todos os seus links importantes.
+        Compartilhe com quem quiser, num só lugar.
+      </p>
+      <div class="hero__actions">
+        <RouterLink to="/register" class="hero__cta hero__cta--primary">
+          Criar conta grátis
+        </RouterLink>
+        <RouterLink :to="`/u/${exampleNick}`" class="hero__cta hero__cta--secondary">
+          Ver exemplo
+        </RouterLink>
+      </div>
+    </section>
 
-    <div class="wrapper">
-      <HelloWorld v-if="!user">Bem vindo a Central de Links</HelloWorld>
-      <HelloWorld v-if="user">Bem vindo a Central de Links, {{ user.nick }}</HelloWorld>
+    <section class="mock-profile">
+      <div class="mock-profile__card">
+        <div class="mock-profile__avatar"></div>
+        <p class="mock-profile__nick">@exemplo</p>
+        <p class="mock-profile__bio">
+          Desenvolvedora e criadora de conteúdo. Links úteis aqui.
+        </p>
+        <div class="mock-profile__links">
+          <a
+            v-for="link in mockLinks"
+            :key="link.url"
+            :href="link.url"
+            class="mock-profile__link"
+            target="_blank"
+            rel="noopener"
+          >
+            {{ link.label }}
+          </a>
+        </div>
+      </div>
+    </section>
 
-      <AppNav />
-    </div>
-  </header>
-  <main>
-    <TheWelcome />
-  </main>
+    <section class="benefits">
+      <h2 class="benefits__title">Por que criar sua pagina?</h2>
+      <div class="benefits__grid">
+        <div class="benefit-card">
+          <div class="benefit-card__icon">&#128279;</div>
+          <h3 class="benefit-card__title">Perfil público link-in-bio</h3>
+          <p class="benefit-card__text">
+            Todos os seus links organizados num perfil único, pronto pra
+            compartilhar.
+          </p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-card__icon">&#128242;</div>
+          <h3 class="benefit-card__title">Feed de quem você segue</h3>
+          <p class="benefit-card__text">
+            Siga pessoas e veja os links que elas compartilham num só feed.
+          </p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-card__icon">&#128640;</div>
+          <h3 class="benefit-card__title">Compartilhar seus links</h3>
+          <p class="benefit-card__text">
+            Compartilhe links com seguidores e amigos de forma simples e
+            rápida.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <span class="landing-footer__text">
+        Feito com &#9829; por Central de Links
+      </span>
+    </footer>
+  </div>
 </template>
 
-<style>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+<style scoped>
+.landing {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--content-padding);
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-  border: 2px var(--color-border) solid;
-}
-
-nav {
-  width: 100%;
-  font-size: 12px;
+.hero {
   text-align: center;
-  margin-top: 2rem;
+  padding: var(--space-xl) 0;
 }
 
-nav a.router-link-exact-active {
+.hero__title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: var(--space-md);
   color: var(--color-text);
 }
 
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
+.hero__subtitle {
+  font-size: var(--font-body);
+  color: var(--color-text-secondary);
+  max-width: 480px;
+  margin: 0 auto var(--space-lg);
 }
 
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
+.hero__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
 }
 
-nav a:first-of-type {
-  border: 0;
+.hero__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: var(--font-body);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
+.hero__cta--primary {
+  background: var(--color-primary);
+  color: #fff;
+}
 
-  .logo {
-    margin: 0 2rem 0 0;
-  }
+.hero__cta--primary:hover {
+  background: var(--color-primary-hover);
+  color: #fff;
+}
 
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
+.hero__cta--secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+}
 
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
+.hero__cta--secondary:hover {
+  background: var(--color-primary-bg);
+}
 
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
+.mock-profile {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-xl) 0;
+}
+
+.mock-profile__card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.mock-profile__avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--color-bg-mute);
+  margin: 0 auto var(--space-md);
+  border: 3px solid var(--color-primary-bg);
+}
+
+.mock-profile__nick {
+  font-size: var(--font-section);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-xs);
+}
+
+.mock-profile__bio {
+  font-size: var(--font-body-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.mock-profile__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.mock-profile__link {
+  display: block;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.mock-profile__link:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+}
+
+.benefits {
+  padding: var(--space-xl) 0;
+}
+
+.benefits__title {
+  text-align: center;
+  font-size: var(--font-title);
+  font-weight: 600;
+  margin-bottom: var(--space-lg);
+}
+
+.benefits__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-lg);
+}
+
+.benefit-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  text-align: center;
+  transition: box-shadow 0.2s;
+}
+
+.benefit-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.benefit-card__icon {
+  font-size: 2rem;
+  margin-bottom: var(--space-sm);
+}
+
+.benefit-card__title {
+  font-size: var(--font-body);
+  font-weight: 600;
+  margin-bottom: var(--space-xs);
+}
+
+.benefit-card__text {
+  font-size: var(--font-body-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.landing-footer {
+  text-align: center;
+  padding: var(--space-lg) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.landing-footer__text {
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
 }
 </style>

@@ -53,7 +53,7 @@ async function toggleFollow(user: User): Promise<void> {
 <template>
   <section class="search-view">
     <header>
-      <h1 class="green">Buscar pessoas</h1>
+      <h1>Buscar pessoas</h1>
       <h3>Encontre usuários pelo nome de usuário</h3>
     </header>
     <form @submit.prevent="doSearch">

@@ -53,7 +53,7 @@ watchEffect(() => {
 
 <template>
     <header>
-        <h1 class="green">Compartilhar um link</h1>
+        <h1>Compartilhar um link</h1>
         <h3 v-if="link">Selecione o felizardo que receberá {{ link.description }}</h3>
     </header>
     <main>

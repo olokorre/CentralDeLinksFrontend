@@ -69,4 +69,12 @@ export default class UserService {
         return response.data.bio;
     }
 
+    async changePassword(currentPassword: string, newPassword: string, rePassword: string): Promise<void> {
+        await this.http.post('/auth/change_password', {
+            password: currentPassword,
+            newPassword,
+            rePassword
+        });
+    }
+
 }

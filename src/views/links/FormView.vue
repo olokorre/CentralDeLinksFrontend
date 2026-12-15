@@ -1,70 +1,225 @@
 <script setup lang="ts">
 import http from '@/http';
 import LinkService from '@/service/LinkService';
+import type { LinkWithVisibility } from '@/service/LinkService';
 import Link from '@/domain/Link';
 import router from '@/router';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import { ref } from 'vue';
-import AppNav from '@/components/AppNav.vue';
 
+const linkService = new LinkService(http);
 const description = ref('');
 const url = ref('');
+const isPublic = ref(false);
 const inProgress = ref(false);
 const error = ref('');
 
-async function submitHandler(): Promise<void> {
-    inProgress.value = true;
-    error.value = '';
-    const link = new Link(description.value, url.value);
-    try {
-        await new LinkService(http).create(link);
-        router.push('/links');
-    } catch (e) {
-        inProgress.value = false;
-        error.value = 'Não foi possível cadastrar o link. Verifique os dados e tente novamente.';
+const isEditing = ref(false);
+const linkId = ref('');
+const originalIsPublic = ref(false);
+
+const route = router.currentRoute.value;
+if (route.name === 'editLink' && route.params.id) {
+  isEditing.value = true;
+  linkId.value = Array.isArray(route.params.id)
+    ? route.params.id[0]
+    : route.params.id;
+}
+
+function isValidUrl(val: string): boolean {
+  return /^https?:\/\/.+/i.test(val.trim());
+}
+
+async function loadLink(): Promise<void> {
+  inProgress.value = true;
+  error.value = '';
+  try {
+    const link = await linkService.find(linkId.value);
+    description.value = link.description;
+    url.value = link.url;
+    const all = await linkService.getAll();
+    const found = all.find(l => l.id === linkId.value) as
+      | LinkWithVisibility
+      | undefined;
+    if (found) {
+      isPublic.value = found.isPublic;
+      originalIsPublic.value = found.isPublic;
     }
+  } catch {
+    error.value = 'Nao foi possivel carregar o link.';
+  } finally {
+    inProgress.value = false;
+  }
+}
+
+async function submitHandler(): Promise<void> {
+  error.value = '';
+  const desc = description.value.trim();
+  const linkUrl = url.value.trim();
+
+  if (!desc) {
+    error.value = 'A descricao e obrigatoria.';
+    return;
+  }
+  if (!linkUrl) {
+    error.value = 'A URL e obrigatoria.';
+    return;
+  }
+  if (!isValidUrl(linkUrl)) {
+    error.value =
+      'URL invalida. A URL deve comecar com http:// ou https://.';
+    return;
+  }
+
+  inProgress.value = true;
+  try {
+    if (isEditing.value) {
+      await linkService.changeDescription(linkId.value, desc);
+      if (isPublic.value !== originalIsPublic.value) {
+        await linkService.changeVisibility(
+          linkId.value,
+          isPublic.value
+        );
+      }
+      router.push('/links');
+    } else {
+      const link = await linkService.create(new Link(desc, linkUrl));
+      if (isPublic.value && link.id) {
+        await linkService.changeVisibility(link.id, true);
+      }
+      router.push('/links');
+    }
+  } catch {
+    inProgress.value = false;
+    error.value =
+      'Nao foi possivel salvar o link. Verifique os dados e tente novamente.';
+  }
+}
+
+if (isEditing.value) {
+  loadLink();
 }
 </script>
 
 <template>
-    <header>
-        <h1 class="green">Cadastrar um link</h1>
-        <h3>Guardar mais uma pérola na sua coleção</h3>
-    </header>
+  <div class="form-view">
+    <PageHeader
+      :title="isEditing ? 'Editar link' : 'Novo link'"
+      description="Guarde um link e escolha se ele aparece no seu perfil publico"
+    />
+
     <form @submit.prevent="submitHandler">
-        <div class="form-box">
-            <label for="description">Descrição</label>
-            <input type="text" placeholder="Um vídeo muito bom"
-                name="description" id="description" v-model="description" required
-                v-bind:disabled="inProgress" v-bind:class="(error) ? 'error' : ''">
-            <label for="url">URL</label>
-            <input type="url" placeholder="https://www.youtube.com/watch?v=..."
-                name="url" id="url" v-model="url" required
-                v-bind:disabled="inProgress" v-bind:class="(error) ? 'error' : ''">
-            <span class="error" v-if="error">{{ error }}</span>
-            <input type="submit" value="Cadastrar"
-                v-bind:disabled="inProgress">
-        </div>
+      <div class="form-view__field">
+        <label for="desc">Descricao</label>
+        <input
+          type="text"
+          id="desc"
+          v-model="description"
+          placeholder="Um video muito bom"
+          :disabled="inProgress"
+          :class="{ error: error && !description.trim() }"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-view__field">
+        <label for="link-url">URL</label>
+        <input
+          type="text"
+          id="link-url"
+          v-model="url"
+          placeholder="https://www.youtube.com/watch?v=..."
+          :disabled="inProgress"
+          :class="{ error: error && !url.trim() }"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-view__field">
+        <label class="vis-label">
+          <input
+            type="checkbox"
+            role="switch"
+            v-model="isPublic"
+            :disabled="inProgress"
+          />
+          <span>{{ isPublic ? 'Publico' : 'Privado' }}</span>
+        </label>
+        <p class="form-view__hint">
+          Publico aparece no seu perfil publico
+        </p>
+      </div>
+
+      <span class="error" v-if="error">{{ error }}</span>
+
+      <div class="form-view__actions">
+        <button
+          type="submit"
+          class="btn-primary"
+          :disabled="inProgress"
+        >
+          {{ inProgress ? 'Salvando...' : isEditing ? 'Salvar' : 'Cadastrar' }}
+        </button>
+        <RouterLink to="/links" class="btn-outline form-view__cancel">
+          Cancelar
+        </RouterLink>
+      </div>
     </form>
-    <AppNav />
+  </div>
 </template>
 
-<style>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+<style scoped>
+.form-view {
+  max-width: 520px;
+}
+
+.form-view__field {
+  margin-bottom: var(--space-lg);
+}
+
+.form-view__field label {
+  display: block;
+  font-weight: 600;
+  font-size: var(--font-body-sm);
+  margin-bottom: var(--space-xs);
+  color: var(--color-text);
+}
+
+.form-view__field input[type='text'] {
+  width: 100%;
+}
+
+.vis-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-body-sm);
+}
+
+.form-view__hint {
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+  margin-top: var(--space-xs);
+}
+
+.form-view__actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  gap: var(--space-md);
+  align-items: center;
+  margin-top: var(--space-lg);
 }
 
-h1 {
-  font-weight: 500;
-  font-size: 2.6rem;
-}
-
-footer a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
+.form-view__cancel {
+  text-decoration: none;
+  font-size: var(--font-body-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
 }
 </style>

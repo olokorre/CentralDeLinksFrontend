@@ -9,7 +9,7 @@ function redirect(): void {
 
 <template>
     <header>
-        <h1 class="green">Crie sua conta</h1>
+        <h1>Crie sua conta</h1>
         <h3>Em poucos passos, crie usa conta e comece a compartilhar suas pérolas com seus amigos</h3>
     </header>
     <RegisterBox @user-created="redirect"/>

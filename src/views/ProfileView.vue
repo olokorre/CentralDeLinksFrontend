@@ -1,48 +1,76 @@
 <script setup lang="ts">
 import http from '@/http';
 import UserService from '@/service/UserService';
-import Link from '@/domain/Link';
-import LinkView from '@/components/links/LinkView.vue';
-import { ref } from 'vue';
-import { useRoute } from 'vue-router';
-import router from '@/router';
+import type Link from '@/domain/Link';
+import { ref, computed } from 'vue';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import AppNav from '@/components/AppNav.vue';
+import EmptyState from '@/components/layout/EmptyState.vue';
 
 const route = useRoute();
+const router = useRouter();
 const userService = new UserService(http);
 const authStore = useAuthStore();
+
 const nick = ref('');
 const bio = ref('');
 const links = ref<Link[]>([]);
 const inProgress = ref(true);
-const isOwner = ref(false);
-const bioDraft = ref('');
-const savingBio = ref(false);
+const notFound = ref(false);
 const followers = ref(0);
 const following = ref(0);
 const isFollowing = ref(false);
 const followInProgress = ref(false);
 const followError = ref('');
 
+const myNick = ref<string | null>(authStore.nick);
+
+const isOwner = computed(() => {
+  if (!authStore.token || !myNick.value) return false;
+  return myNick.value === nick.value;
+});
+
+function goToLinks(): void {
+  router.push('/links');
+}
+
+async function loadMyNick(): Promise<void> {
+  if (!authStore.token) return;
+  if (authStore.nick) {
+    myNick.value = authStore.nick;
+    return;
+  }
+  try {
+    const user = await userService.me();
+    myNick.value = user.nick;
+    authStore.setNick(user.nick);
+  } catch {
+    /* not auth */
+  }
+}
+
 async function loadProfile(): Promise<void> {
   inProgress.value = true;
+  notFound.value = false;
   try {
-    const profile = await userService.getPublicProfile(String(route.params.nick));
+    const profile = await userService.getPublicProfile(
+      String(route.params.nick)
+    );
     nick.value = profile.nick;
     bio.value = profile.bio;
-    bioDraft.value = profile.bio;
     links.value = profile.links;
     followers.value = profile.followers;
     following.value = profile.following;
     isFollowing.value = profile.isFollowing ?? false;
-    isOwner.value = await checkOwner(profile.nick);
-  } catch (e) {
-    router.push('/nao-encontrado');
+  } catch {
+    notFound.value = true;
   } finally {
     inProgress.value = false;
   }
 }
+
+loadMyNick();
+loadProfile();
 
 async function toggleFollow(): Promise<void> {
   if (followInProgress.value) return;
@@ -58,138 +86,319 @@ async function toggleFollow(): Promise<void> {
       followers.value++;
       isFollowing.value = true;
     }
-  } catch (e) {
-    followError.value = 'Não foi possível atualizar quem você segue. Tente novamente.';
+  } catch {
+    followError.value =
+      'Não foi possível atualizar quem você segue. Tente novamente.';
   } finally {
     followInProgress.value = false;
   }
 }
-
-async function checkOwner(profileNick: string): Promise<boolean> {
-  if (!authStore.token) return false;
-  try {
-    const user = await userService.me();
-    return user.nick === profileNick;
-  } catch (e) {
-    return false;
-  }
-}
-
-async function saveBio(): Promise<void> {
-  if (savingBio.value) return;
-  savingBio.value = true;
-  try {
-    bio.value = await userService.editBio(bioDraft.value);
-  } finally {
-    savingBio.value = false;
-  }
-}
-
-loadProfile();
 </script>
 
 <template>
-  <section class="profile-view">
-    <AppNav />
-    <header>
-      <h1 class="green">{{ nick || (inProgress ? 'Carregando...' : '') }}</h1>
-      <div v-if="isOwner" class="profile-bio-edit">
-        <input
-          class="profile-bio-input"
-          v-model="bioDraft"
-          maxlength="280"
-          placeholder="Escreva sua bio"
-          aria-label="Editar bio"
-          @keyup.enter="saveBio"
-        />
-        <button class="profile-bio-save" :disabled="savingBio" @click="saveBio">Salvar</button>
-      </div>
-      <p class="profile-bio" v-else-if="bio">{{ bio }}</p>
-      <p class="profile-follow-counts">
-        <span>{{ followers }} {{ followers === 1 ? "seguidor" : "seguidores" }}</span> · <span>{{ following }} seguindo</span>
-        <button
-          v-if="!isOwner && authStore.token"
-          class="profile-follow-button"
-          :disabled="followInProgress"
-          @click="toggleFollow"
-        >{{ isFollowing ? 'Deixar de seguir' : 'Seguir' }}</button>
+  <div class="profile-page">
+    <div v-if="inProgress" class="profile-page__loading">Carregando...</div>
+
+    <div v-else-if="notFound" class="profile-page__not-found">
+      <p class="profile-page__not-found-title">Perfil não encontrado</p>
+      <p class="profile-page__not-found-text">
+        O usuário @{{ route.params.nick }} não existe ou o link está
+        incorreto.
       </p>
-      <span class="error" v-if="followError">{{ followError }}</span>
-    </header>
-    <div v-if="links.length" class="links">
-      <div class="link title">
-        <span>Nome</span>
+      <RouterLink to="/" class="profile-page__back-link"
+        >Voltar para o início</RouterLink
+      >
+    </div>
+
+    <template v-else>
+      <div class="profile-card">
+        <div class="profile-card__avatar"></div>
+        <p class="profile-card__nick">@{{ nick }}</p>
+        <p v-if="bio" class="profile-card__bio">{{ bio }}</p>
+
+        <div class="profile-card__meta">
+          <span class="profile-card__count">
+            {{ followers }}
+            {{ followers === 1 ? 'seguidor' : 'seguidores' }}
+          </span>
+          <span class="profile-card__sep">&middot;</span>
+          <span class="profile-card__count">{{ following }} seguindo</span>
+        </div>
+
+        <div class="profile-card__actions">
+          <button
+            v-if="isOwner"
+            class="profile-card__btn profile-card__btn--outline"
+          >
+            <RouterLink to="/perfil" class="profile-card__btn-link"
+              >Editar perfil</RouterLink
+            >
+          </button>
+          <button
+            v-else-if="authStore.token"
+            class="profile-card__btn"
+            :class="{
+              'profile-card__btn--follow': !isFollowing,
+              'profile-card__btn--unfollow': isFollowing,
+            }"
+            :disabled="followInProgress"
+            @click="toggleFollow"
+          >
+            {{ isFollowing ? 'Deixar de seguir' : 'Seguir' }}
+          </button>
+          <RouterLink
+            v-else
+            to="/register"
+            class="profile-card__btn profile-card__btn--follow profile-card__btn-link"
+          >
+            Criar conta para seguir
+          </RouterLink>
+          <span v-if="followError" class="profile-card__error">{{
+            followError
+          }}</span>
+        </div>
       </div>
-      <LinkView v-for="(link, index) in links" :key="link.id" :link="link" :index="index+1" public/>
-    </div>
-    <div v-else class="links">
-      <span>{{ inProgress ? 'Carregando...' : 'Nenhum link público' }}</span>
-    </div>
-  </section>
+
+      <div v-if="links.length" class="profile-links">
+        <a
+          v-for="link in links"
+          :key="link.id"
+          :href="link.url"
+          target="_blank"
+          rel="noopener"
+          class="profile-links__button"
+        >
+          {{ link.description }}
+        </a>
+      </div>
+      <EmptyState
+        v-else-if="isOwner"
+        icon="🔗"
+        title="Seu perfil publico esta vazio"
+        message="Marque links como publicos para que eles aparecam aqui."
+      >
+        <template #action>
+          <button class="btn-primary" @click="goToLinks">Ir para Meus links</button>
+        </template>
+      </EmptyState>
+      <EmptyState
+        v-else
+        icon="🔗"
+        title="Nenhum link publico ainda"
+        message="Este perfil ainda nao compartilhou nenhum link."
+      />
+
+      <footer class="profile-footer">
+        <RouterLink to="/" class="profile-footer__link">
+          Feito com Central de Links
+        </RouterLink>
+        <RouterLink
+          v-if="!isOwner"
+          to="/register"
+          class="profile-footer__cta"
+        >
+          Crie a sua página de links
+        </RouterLink>
+      </footer>
+    </template>
+  </div>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+.profile-page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--content-padding);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-}
-
-h1 {
-  font-weight: 500;
-  font-size: 2.6rem;
-}
-
-.profile-bio {
-  margin: 8px 0 16px;
-}
-
-.profile-follow-counts {
-  margin: 0 0 16px;
-}
-
-.profile-follow-button {
-  margin-left: 12px;
-}
-
-.error {
-  color: red;
-}
-
-.profile-bio-edit {
-  display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  margin: 8px 0 16px;
+  min-height: 80vh;
 }
 
-.profile-bio-input {
-  flex: 1;
-  min-width: 0;
+.profile-page__loading {
+  color: var(--color-text-secondary);
+  padding: var(--space-xl) 0;
 }
 
-.profile-bio-save {
+.profile-page__not-found {
+  text-align: center;
+  padding: var(--space-xl) 0;
+}
+
+.profile-page__not-found-title {
+  font-size: var(--font-title);
+  font-weight: 600;
+  margin-bottom: var(--space-sm);
+}
+
+.profile-page__not-found-text {
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.profile-page__back-link {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.profile-card {
+  text-align: center;
+  padding: var(--space-lg) 0;
+  width: 100%;
+}
+
+.profile-card__avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--color-bg-mute);
+  margin: 0 auto var(--space-md);
+  border: 3px solid var(--color-primary-bg);
+}
+
+.profile-card__nick {
+  font-size: var(--font-title);
+  font-weight: 600;
+  margin-bottom: var(--space-xs);
+}
+
+.profile-card__bio {
+  color: var(--color-text-secondary);
+  font-size: var(--font-body-sm);
+  margin-bottom: var(--space-sm);
+  max-width: 400px;
   margin-left: auto;
+  margin-right: auto;
 }
 
-.links {
+.profile-card__meta {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+}
+
+.profile-card__sep {
+  color: var(--color-border);
+}
+
+.profile-card__actions {
+  margin-bottom: var(--space-sm);
+}
+
+.profile-card__btn {
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: var(--font-body-sm);
+  cursor: pointer;
+  border: none;
+}
+
+.profile-card__btn--follow {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.profile-card__btn--follow:hover {
+  background: var(--color-primary-hover);
+}
+
+.profile-card__btn--unfollow {
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.profile-card__btn--unfollow:hover {
+  border-color: #e53935;
+  color: #e53935;
+}
+
+.profile-card__btn--outline {
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.profile-card__btn--outline:hover {
+  border-color: var(--color-primary);
+}
+
+.profile-card__btn-link {
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile-card__error {
+  display: block;
+  color: #e53935;
+  font-size: var(--font-small);
+  margin-top: var(--space-xs);
+}
+
+.profile-links {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  border: var(--color-border) 2px solid;
+  gap: var(--space-sm);
+  padding: 0;
 }
 
-.links > div {
+.profile-links__button {
+  display: block;
+  width: 100%;
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: 600;
+  font-size: var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.profile-links__button:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-primary);
+}
+
+.profile-footer {
+  margin-top: auto;
+  padding: var(--space-lg) 0;
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
-.link.title {
-  font-weight: bold;
-  font-size: large;
+.profile-footer__link {
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.profile-footer__link:hover {
+  color: var(--color-primary);
+}
+
+.profile-footer__cta {
+  font-size: var(--font-body-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  transition: background 0.2s;
+}
+
+.profile-footer__cta:hover {
+  background: var(--color-primary-bg);
 }
 </style>

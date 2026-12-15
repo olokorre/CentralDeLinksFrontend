@@ -9,7 +9,7 @@ function redirect(): void {
 
 <template>
   <header>
-    <h1 class="green">Bem vindo de volta :)</h1>
+    <h1>Bem vindo de volta :)</h1>
     <h3>Entre com suas credênciais</h3>
   </header>
   <LoginBox @login-completed="redirect" />

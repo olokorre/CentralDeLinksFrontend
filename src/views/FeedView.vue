@@ -2,14 +2,14 @@
 import http from '@/http';
 import FeedService from '@/service/FeedService';
 import Link from '@/domain/Link';
-import LogoutButton from '@/components/auth/LogoutButton.vue';
+import EmptyState from '@/components/layout/EmptyState.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import { ref } from 'vue';
-import AppNav from '@/components/AppNav.vue';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const feedService = new FeedService(http);
 const links = ref<Link[]>([]);
-const page = ref(1);
-const limit = ref(10);
 const inProgress = ref(false);
 const error = ref('');
 
@@ -17,107 +17,131 @@ async function loadFeed(): Promise<void> {
   inProgress.value = true;
   error.value = '';
   try {
-    links.value = await feedService.getFeed(page.value, limit.value);
-  } catch (e) {
-    error.value = 'Não foi possível carregar o feed. Tente novamente.';
+    links.value = await feedService.getFeed();
+  } catch {
+    error.value = 'Nao foi possivel carregar o feed. Tente novamente.';
   } finally {
     inProgress.value = false;
   }
 }
 
-function previousPage(): void {
-  if (page.value > 1) {
-    page.value--;
-    loadFeed();
-  }
-}
-
-function nextPage(): void {
-  if (links.value.length === limit.value) {
-    page.value++;
-    loadFeed();
-  }
-}
-
-function isFirstPage(): boolean {
-  return page.value === 1;
-}
-
-function isLastPage(): boolean {
-  return links.value.length < limit.value;
+function goToPeople() {
+  router.push('/pessoas');
 }
 
 loadFeed();
 </script>
 
 <template>
-  <section class="feed-view">
-  <header>
-    <h1 class="green">Feed</h1>
-    <h3>Links públicos de quem você segue</h3>
-    <AppNav />
-  </header>
-  <span class="error" v-if="error">{{ error }}</span>
-  <div v-if="links.length" class="links">
-    <div class="feed-row" v-for="(link, index) in links" :key="link.id">
-      <span class="index space">{{ index + 1 }}. </span>
-      <a :href="link.url" target="_blank" class="space link description" :title="link.description">{{ link.format() }}</a>
+  <div class="feed-view">
+    <PageHeader
+      title="Feed"
+      description="Os links publicos de quem voce segue"
+    />
+
+    <span class="error" v-if="error && links.length">{{ error }}</span>
+
+    <div v-if="inProgress && !links.length" class="feed-view__loading">
+      Carregando...
     </div>
+
+    <div v-else-if="error && !links.length">
+      <EmptyState icon="⚠️" title="Nao foi possivel carregar" :message="error">
+        <template #action>
+          <button class="btn-primary" @click="loadFeed">Tentar de novo</button>
+        </template>
+      </EmptyState>
+    </div>
+
+    <div v-else-if="links.length" class="feed-view__cards">
+      <div
+        class="feed-card"
+        v-for="(link, index) in links"
+        :key="link.id"
+      >
+        <div class="feed-card__num">{{ index + 1 }}</div>
+        <div class="feed-card__body">
+          <p class="feed-card__desc">{{ link.description }}</p>
+          <a
+            :href="link.url"
+            target="_blank"
+            class="feed-card__url"
+            :title="link.url"
+          >
+            {{ link.url }}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <EmptyState
+      v-else-if="!inProgress"
+      icon="📰"
+      title="Feed vazio"
+      message="Siga pessoas para ver os links publicos delas aqui."
+    >
+      <template #action>
+        <button class="btn-primary" @click="goToPeople">
+          Encontrar pessoas
+        </button>
+      </template>
+    </EmptyState>
   </div>
-  <div v-else class="links">
-    <span>{{ inProgress ? 'Carregando...' : 'Você não segue ninguém ou ninguém publicou links ainda' }}</span>
-  </div>
-  <div class="pagination">
-    <a href="javascript:void(0)" @click="previousPage" v-if="!isFirstPage()">Anterior</a>
-    <span>Página {{ page }}</span>
-    <a href="javascript:void(0)" @click="nextPage" v-if="!isLastPage()">Próxima</a>
-  </div>
-  <div class="logout-area">
-    <LogoutButton />
-  </div>
-  </section>
 </template>
 
-<style>
-.feed-view .links {
+<style scoped>
+.feed-view__loading {
+  padding: var(--space-xl);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.feed-view__cards {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  border: var(--color-border) 2px solid;
+  gap: var(--space-md);
 }
 
-.feed-row {
+.feed-card {
   display: flex;
-  align-items: baseline;
+  gap: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.feed-row .link.description {
+.feed-card:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.feed-card__num {
+  font-size: var(--font-body-sm);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  min-width: 24px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.feed-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.feed-card__desc {
+  font-weight: 600;
+  font-size: var(--font-body);
   color: var(--color-text);
+  margin-bottom: var(--space-xs);
+  line-height: 1.4;
 }
 
-.feed-view .pagination {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  margin-top: 16px;
-}
-
-.feed-view .error {
-  color: red;
-}
-
-.feed-view .logout-area {
-  margin-top: 16px;
-}
-
-.feed-view nav {
-  display: flex;
-  gap: 12px;
-}
-
-.feed-view nav a + a {
-  border-left: 1px solid var(--color-border);
-  padding-left: 12px;
+.feed-card__url {
+  font-size: var(--font-small);
+  word-break: break-all;
+  display: inline-block;
 }
 </style>

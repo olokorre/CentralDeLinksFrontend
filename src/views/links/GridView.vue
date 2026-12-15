@@ -2,211 +2,348 @@
 import http from '@/http';
 import LinkService from '@/service/LinkService';
 import type { LinkWithVisibility } from '@/service/LinkService';
-import AppNav from '@/components/AppNav.vue';
-import LinkView from '@/components/links/LinkView.vue';
+import EmptyState from '@/components/layout/EmptyState.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const linkService = new LinkService(http);
 const links = ref<LinkWithVisibility[]>([]);
 const search = ref('');
-const page = ref(1);
-const limit = ref(10);
 const inProgress = ref(false);
 const error = ref('');
 const toggling = ref('');
-const visibilityError = ref('');
+const deleting = ref('');
+const confirming = ref('');
 
 const filteredLinks = computed(() => {
   const term = search.value.trim().toLowerCase();
   if (!term) return links.value;
-  return links.value.filter(link => link.description.toLowerCase().includes(term));
+  return links.value.filter(link =>
+    link.description.toLowerCase().includes(term) ||
+    link.url.toLowerCase().includes(term)
+  );
 });
+
+const hasPublicLinks = computed(() =>
+  links.value.some(link => link.isPublic)
+);
 
 async function loadLinks(): Promise<void> {
   inProgress.value = true;
   error.value = '';
   try {
-    links.value = await linkService.getAll(page.value, limit.value);
-  } catch (e) {
-    error.value = 'Não foi possível carregar os links. Tente novamente.';
+    links.value = await linkService.getAll();
+  } catch {
+    error.value = 'Nao foi possivel carregar os links. Tente novamente.';
   } finally {
     inProgress.value = false;
   }
 }
 
-function reload(): void {
-  loadLinks();
+function goToNewLink() {
+  router.push('/link');
+}
+
+function goToEdit(id?: string) {
+  router.push(`/link/${id}/edit`);
+}
+
+function goToShare(id?: string) {
+  router.push(`/link/${id}`);
+}
+
+function startDelete(id?: string) {
+  confirming.value = id ?? '';
+}
+
+function cancelDelete() {
+  confirming.value = '';
+}
+
+async function confirmDelete(link: LinkWithVisibility): Promise<void> {
+  if (!link.id) return;
+  deleting.value = link.id;
+  error.value = '';
+  try {
+    await linkService.remove(link);
+    links.value = links.value.filter(l => l.id !== link.id);
+  } catch {
+    error.value = 'Nao foi possivel excluir o link. Tente novamente.';
+  } finally {
+    deleting.value = '';
+    confirming.value = '';
+  }
 }
 
 async function toggleVisibility(link: LinkWithVisibility): Promise<void> {
   if (toggling.value || !link.id) return;
   toggling.value = link.id;
-  visibilityError.value = '';
+  error.value = '';
+  const prev = link.isPublic;
   link.isPublic = !link.isPublic;
   try {
     await linkService.changeVisibility(link.id, link.isPublic);
-  } catch (e) {
-    visibilityError.value = 'Não foi possível alterar a visibilidade do link. Tente novamente.';
-    await loadLinks();
+  } catch {
+    link.isPublic = prev;
+    error.value = 'Nao foi possivel alterar a visibilidade.';
   } finally {
     toggling.value = '';
   }
 }
 
-function previousPage(): void {
-  if (page.value > 1) {
-    page.value--;
-    reload();
-  }
-}
-
-function nextPage(): void {
-  if (links.value.length === limit.value) {
-    page.value++;
-    reload();
-  }
-}
-
-function isFirstPage(): boolean {
-  return page.value === 1;
-}
-
-function isLastPage(): boolean {
-  return links.value.length < limit.value;
+function truncateUrl(url: string, max = 50): string {
+  return url.length > max ? url.slice(0, max) + '...' : url;
 }
 
 loadLinks();
 </script>
 
 <template>
-  <section class="grid-view">
-  <header>
-    <h1 class="green">Links</h1>
-    <h3>Visualize seus links cadastrados</h3>
-    <AppNav />
-  </header>
-  <div class="toolbar">
-    <label for="search">Buscar por descrição: </label>
-    <input type="text" id="search" v-model="search" placeholder="youtube" autocomplete="off">
-  </div>
-  <span class="error" v-if="error">{{ error }}</span>
-  <span class="visibility-error" v-if="visibilityError">{{ visibilityError }}</span>
-  <div v-if="filteredLinks.length" class="links">
-    <div class="link title">
-      <span>Nome</span>
-      <span class="operation-title">Operações</span>
+  <div class="grid-view">
+    <PageHeader
+      title="Meus links"
+      description="Gerencie seus links e a visibilidade de cada um"
+    />
+
+    <div class="grid-view__toolbar">
+      <input
+        type="text"
+        class="grid-view__search"
+        placeholder="Buscar por descricao ou URL..."
+        v-model="search"
+        autocomplete="off"
+      />
+      <button class="btn-primary" @click="goToNewLink">Novo link</button>
     </div>
-    <div class="link-row" v-for="(link, index) in filteredLinks" :key="link.id">
-      <LinkView :link="link" :index="index+1" @removed="reload" @updated="reload"/>
-      <label class="visibility-toggle" :class="{ disabled: toggling === link.id }">
-        <input type="checkbox" :checked="link.isPublic" :disabled="toggling === link.id" @change="toggleVisibility(link)">
-        Público
-      </label>
+
+    <div v-if="!hasPublicLinks && links.length" class="grid-view__banner">
+      Seu perfil publico esta vazio — marque links como publicos para
+      aparecerem no seu perfil.
     </div>
+
+    <span class="error" v-if="error && links.length">{{ error }}</span>
+
+    <div v-if="inProgress && !links.length" class="grid-view__loading">
+      Carregando...
+    </div>
+
+    <div v-else-if="error && !links.length">
+      <EmptyState icon="⚠️" title="Nao foi possivel carregar" :message="error">
+        <template #action>
+          <button class="btn-primary" @click="loadLinks">
+            Tentar de novo
+          </button>
+        </template>
+      </EmptyState>
+    </div>
+
+    <div v-else-if="filteredLinks.length" class="grid-view__table-wrap">
+      <table class="grid-view__table">
+        <thead>
+          <tr>
+            <th>Descricao</th>
+            <th>URL</th>
+            <th>Visibilidade</th>
+            <th>Acoes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="link in filteredLinks" :key="link.id">
+            <td class="cell-desc">{{ link.description }}</td>
+            <td class="cell-url">
+              <a :href="link.url" target="_blank" :title="link.url">
+                {{ truncateUrl(link.url) }}
+              </a>
+            </td>
+            <td class="cell-vis">
+              <label
+                class="vis-toggle"
+                :class="{ disabled: toggling === link.id }"
+              >
+                <input
+                  type="checkbox"
+                  role="switch"
+                  :checked="link.isPublic"
+                  :disabled="toggling === link.id"
+                  @change="toggleVisibility(link)"
+                />
+                <span>{{ link.isPublic ? 'Publico' : 'Privado' }}</span>
+              </label>
+            </td>
+            <td class="cell-actions">
+              <button
+                class="btn-sm btn-outline"
+                @click="goToEdit(link.id)"
+                title="Editar"
+              >
+                Editar
+              </button>
+              <button
+                class="btn-sm btn-outline"
+                @click="goToShare(link.id)"
+                title="Compartilhar"
+              >
+                Compartilhar
+              </button>
+              <button
+                v-if="confirming !== link.id"
+                class="btn-sm btn-outline btn-danger"
+                @click="startDelete(link.id)"
+                title="Excluir"
+              >
+                Excluir
+              </button>
+              <span v-else class="delete-confirm">
+                <button
+                  class="btn-sm btn-primary"
+                  :disabled="deleting === link.id"
+                  @click="confirmDelete(link)"
+                >
+                  {{ deleting === link.id ? 'Excluindo...' : 'Confirmar' }}
+                </button>
+                <button
+                  class="btn-sm btn-outline"
+                  :disabled="!!deleting"
+                  @click="cancelDelete"
+                >
+                  Cancelar
+                </button>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <EmptyState
+      v-else-if="!inProgress && links.length === 0"
+      icon="🔗"
+      title="Nenhum link ainda"
+      message="Comece a guardar suas perolas favoritas na Central de Links."
+    >
+      <template #action>
+        <button class="btn-primary" @click="goToNewLink">Novo link</button>
+      </template>
+    </EmptyState>
+
+    <EmptyState
+      v-else-if="!inProgress && links.length && !filteredLinks.length"
+      icon="🔍"
+      title="Nenhum link encontrado"
+      message="Nenhum link corresponde a sua busca."
+    />
   </div>
-  <div v-else class="links">
-    <span>{{ inProgress ? 'Carregando...' : (search ? 'Nenhum link encontrado para a busca' : 'Não há links cadastrados') }}</span>
-  </div>
-  <div class="pagination">
-    <a href="javascript:void(0)" @click="previousPage" v-if="!isFirstPage()">Anterior</a>
-    <span>Página {{ page }}</span>
-    <a href="javascript:void(0)" @click="nextPage" v-if="!isLastPage()">Próxima</a>
-  </div>
-  </section>
 </template>
 
-<style>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+<style scoped>
+.grid-view__toolbar {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-h1 {
-  font-weight: 500;
-  font-size: 2.6rem;
-}
-
-.links {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  border: var(--color-border) 2px solid;
-}
-
-.links > div {
-  display: flex;
-  align-items: baseline;
-}
-
-.link.title {
-  font-weight: bold;
-  font-size: large;
-}
-
-.operation-title {
-  margin-left: auto;
-}
-
-.link-row {
-  display: flex;
-  align-items: baseline;
-}
-
-.link-row > div {
-  display: flex;
-  align-items: baseline;
-}
-
-.visibility-toggle {
-  margin-left: auto;
-  display: flex;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
   align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.grid-view__search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+}
+
+.grid-view__banner {
+  background: var(--color-primary-bg);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-small);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.grid-view__loading {
+  padding: var(--space-xl);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.grid-view__table-wrap {
+  overflow-x: auto;
+}
+
+.grid-view__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-body-sm);
+}
+
+.grid-view__table th {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 2px solid var(--color-border);
+  font-weight: 600;
+  color: var(--color-text-secondary);
   white-space: nowrap;
-  cursor: pointer;
 }
 
-.visibility-toggle.disabled {
-  opacity: 0.5;
-  cursor: default;
+.grid-view__table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
 }
 
-.visibility-error {
-  color: red;
-  display: block;
-  margin-bottom: 8px;
+.cell-desc {
+  font-weight: 500;
+  min-width: 120px;
 }
 
-.toolbar {
-  margin-bottom: 16px;
+.cell-url a {
+  word-break: break-all;
 }
 
-.pagination {
-  display: flex;
-  gap: 16px;
+.cell-vis {
+  white-space: nowrap;
+}
+
+.vis-toggle {
+  display: inline-flex;
   align-items: center;
-  margin-top: 16px;
+  gap: 6px;
+  cursor: pointer;
+  font-size: var(--font-small);
+  color: var(--color-text-secondary);
 }
 
-.error {
-  color: red;
+.vis-toggle.disabled {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
-.logout-area {
-  margin-top: 16px;
-}
-
-nav {
+.cell-actions {
   display: flex;
-  gap: 12px;
+  gap: var(--space-xs);
+  flex-wrap: nowrap;
 }
 
-nav a + a {
-  border-left: 1px solid var(--color-border);
-  padding-left: 12px;
+.btn-sm {
+  font-size: var(--font-small);
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.btn-danger {
+  color: #e53935;
+  border-color: #e53935;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(229, 57, 53, 0.08);
+}
+
+.delete-confirm {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
 }
 </style>

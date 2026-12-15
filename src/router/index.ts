@@ -8,8 +8,19 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: () => import('../views/HomeView.vue')
+      component: () => import('../components/layout/PublicLayout.vue'),
+      children: [
+        {
+          path: '',
+          name: 'home',
+          component: () => import('../views/HomeView.vue')
+        },
+        {
+          path: 'u/:nick',
+          name: 'profile',
+          component: () => import('../views/ProfileView.vue')
+        }
+      ]
     },
     {
       path: '/login',
@@ -22,39 +33,60 @@ const router = createRouter({
       component: () => import('../views/auth/RegisterView.vue')
     },
     {
-      path: '/about',
-      name: 'about',
-      component: () => import('../views/AboutView.vue')
-    },
-    {
-      path: '/links',
-      name: 'gridLinks',
-      component: () => import('../views/links/GridView.vue')
-    },
-    {
-      path: '/feed',
-      name: 'feed',
-      component: () => import('../views/FeedView.vue')
-    },
-    {
-      path: '/link',
-      name: 'formLinks',
-      component: () => import('../views/links/FormView.vue')
-    },
-    {
-      path: '/link/:id',
-      name: 'shareLink',
-      component: () => import('../views/links/ShareView.vue')
-    },
-    {
-      path: '/search',
-      name: 'userSearch',
-      component: () => import('../views/SearchView.vue')
-    },
-    {
-      path: '/u/:nick',
-      name: 'profile',
-      component: () => import('../views/ProfileView.vue')
+      path: '/',
+      component: () => import('../components/layout/AppLayout.vue'),
+      meta: { layout: 'app' },
+      children: [
+        {
+          path: 'inicio',
+          name: 'inicio',
+          component: () => import('../views/HomeLogadaView.vue')
+        },
+        {
+          path: 'links',
+          name: 'gridLinks',
+          component: () => import('../views/links/GridView.vue')
+        },
+        {
+          path: 'feed',
+          name: 'feed',
+          component: () => import('../views/FeedView.vue')
+        },
+        {
+          path: 'link',
+          name: 'formLinks',
+          component: () => import('../views/links/FormView.vue')
+        },
+        {
+          path: 'link/:id/edit',
+          name: 'editLink',
+          component: () => import('../views/links/FormView.vue')
+        },
+        {
+          path: 'link/:id',
+          name: 'shareLink',
+          component: () => import('../views/links/ShareView.vue')
+        },
+        {
+          path: 'pessoas',
+          name: 'pessoas',
+          component: () => import('../views/PessoasView.vue')
+        },
+        {
+          path: 'search',
+          redirect: { name: 'pessoas' }
+        },
+        {
+          path: 'perfil',
+          name: 'editProfile',
+          component: () => import('../views/EditProfileView.vue')
+        },
+        {
+          path: 'configuracoes',
+          name: 'configuracoes',
+          component: () => import('../views/ConfiguracoesView.vue')
+        }
+      ]
     },
     {
       path: '/:notFound',
@@ -63,7 +95,7 @@ const router = createRouter({
   ]
 })
 
-const protectedRoutes = ['gridLinks', 'feed', 'formLinks', 'shareLink', 'about'];
+const protectedRoutes = ['gridLinks', 'feed', 'formLinks', 'editLink', 'shareLink', 'inicio', 'configuracoes', 'pessoas', 'editProfile'];
 const guestRoutes = ['login', 'Register'];
 
 router.beforeEach((to) => {
@@ -73,6 +105,9 @@ router.beforeEach((to) => {
   }
   if (guestRoutes.includes(String(to.name)) && auth.token) {
     return { name: 'gridLinks' };
+  }
+  if (to.name === 'home' && auth.token) {
+    return { name: 'inicio' };
   }
 })
 
