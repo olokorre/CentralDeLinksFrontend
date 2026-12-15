@@ -82,6 +82,11 @@ const router = createRouter({
           redirect: { name: 'pessoas' }
         },
         {
+          path: 'loja',
+          name: 'loja',
+          component: () => import('../views/StoreView.vue')
+        },
+        {
           path: 'perfil',
           name: 'editProfile',
           component: () => import('../views/EditProfileView.vue')
@@ -100,7 +105,7 @@ const router = createRouter({
   ]
 })
 
-const protectedRoutes = ['gridLinks', 'feed', 'formLinks', 'editLink', 'shareLink', 'inicio', 'configuracoes', 'pessoas', 'explorar', 'editProfile'];
+const protectedRoutes = ['gridLinks', 'feed', 'formLinks', 'editLink', 'shareLink', 'inicio', 'configuracoes', 'pessoas', 'explorar', 'editProfile', 'loja'];
 const guestRoutes = ['login', 'Register'];
 
 router.beforeEach((to) => {

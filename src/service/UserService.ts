@@ -69,7 +69,11 @@ export default class UserService {
             links,
             followers: response.data.followers,
             following: response.data.following,
-            isFollowing: response.data.isFollowing
+            isFollowing: response.data.isFollowing,
+            theme: response.data.theme,
+            brandRemoved: response.data.brandRemoved,
+            badge: response.data.badge,
+            qrCustom: response.data.qrCustom
         };
     }
 

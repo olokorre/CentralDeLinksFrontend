@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'home' | 'links' | 'feed' | 'pessoas' | 'explorar' | 'perfil' | 'configuracoes' | 'copiar'
+  name: 'home' | 'links' | 'feed' | 'pessoas' | 'explorar' | 'perfil' | 'configuracoes' | 'copiar' | 'loja'
 }>()
 </script>
 
@@ -44,6 +44,11 @@ defineProps<{
     <template v-else-if="name === 'perfil'">
       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
+    </template>
+    <template v-else-if="name === 'loja'">
+      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+      <path d="M3 6h18" />
+      <path d="M16 10a4 4 0 0 1-8 0" />
     </template>
     <template v-else-if="name === 'copiar'">
       <rect x="9" y="9" width="13" height="13" rx="2" />

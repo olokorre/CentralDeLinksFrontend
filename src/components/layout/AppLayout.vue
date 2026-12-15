@@ -20,6 +20,7 @@ const pageTitle = computed(() => {
     feed: 'Feed',
     pessoas: 'Pessoas',
     explorar: 'Explorar',
+    loja: 'Loja',
     profile: 'Perfil público',
     editProfile: 'Meu perfil',
     configuracoes: 'Configurações',
@@ -84,6 +85,10 @@ function handleSearch(e: Event) {
           <SideIcon name="explorar" class="sidebar__link-icon" />
           Explorar
         </RouterLink>
+        <RouterLink to="/loja" class="sidebar__link">
+          <SideIcon name="loja" class="sidebar__link-icon" />
+          Loja
+        </RouterLink>
         <RouterLink to="/perfil" class="sidebar__link">
           <SideIcon name="perfil" class="sidebar__link-icon" />
           Meu perfil
@@ -118,6 +123,9 @@ function handleSearch(e: Event) {
       </RouterLink>
       <RouterLink to="/explorar" class="bottom-bar__link" title="Explorar">
         <SideIcon name="explorar" />
+      </RouterLink>
+      <RouterLink to="/loja" class="bottom-bar__link" title="Loja">
+        <SideIcon name="loja" />
       </RouterLink>
       <RouterLink to="/perfil" class="bottom-bar__link" title="Perfil">
         <SideIcon name="perfil" />
@@ -411,6 +419,10 @@ function handleSearch(e: Event) {
     padding: var(--space-sm);
     border-radius: var(--radius-sm);
     transition: background 0.2s;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .bottom-bar__link.router-link-active,

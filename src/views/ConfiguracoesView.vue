@@ -63,6 +63,14 @@ async function changePassword(): Promise<void> {
     />
 
     <div class="configuracoes__section">
+      <h2>Loja</h2>
+      <p class="configuracoes__section-desc">
+        Compre temas, remova a marca e personalize seu perfil.
+      </p>
+      <RouterLink to="/loja" class="configuracoes__store-link">Ver loja</RouterLink>
+    </div>
+
+    <div class="configuracoes__section">
       <h2>Trocar senha</h2>
       <form @submit.prevent="changePassword" class="configuracoes__password-form">
         <div class="configuracoes__field">
@@ -126,6 +134,28 @@ async function changePassword(): Promise<void> {
   font-size: var(--font-section);
   font-weight: 600;
   margin-bottom: var(--space-md);
+}
+
+.configuracoes__section-desc {
+  font-size: var(--font-small);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.configuracoes__store-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: var(--font-body-sm);
+}
+
+.configuracoes__store-link:hover {
+  background: var(--color-primary-bg);
 }
 
 .configuracoes__password-form {

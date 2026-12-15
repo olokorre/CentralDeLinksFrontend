@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import http from '@/http';
 import UserService from '@/service/UserService';
+import StoreService from '@/service/StoreService';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import UserAvatar from '@/components/user/UserAvatar.vue';
@@ -9,6 +10,7 @@ import { bumpAvatarVersion } from '@/stores/avatar';
 import type PublicProfileData from '@/helper/DTOs/PublicProfileData';
 
 const userService = new UserService(http);
+const storeService = new StoreService(http);
 const authStore = useAuthStore();
 const inProgress = ref(true);
 const savingBio = ref(false);
@@ -24,6 +26,40 @@ const avatarSuccess = ref('');
 const savingAvatar = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
 
+const themeOptions = [
+  { key: 'default', label: 'Padrão' },
+  { key: 'aurora', label: 'Aurora' },
+  { key: 'oceano', label: 'Oceano' },
+  { key: 'grafite', label: 'Grafite' }
+];
+const ownedThemes = ref<string[]>(['default']);
+const currentTheme = ref('default');
+const themeSaving = ref('');
+const themeSuccess = ref('');
+const themeError = ref('');
+
+function isThemeOwned(key: string): boolean {
+  return key === 'default' || ownedThemes.value.includes(key);
+}
+
+async function selectTheme(key: string): Promise<void> {
+  if (!isThemeOwned(key) || themeSaving.value) return;
+  if (key === currentTheme.value) return;
+  themeSaving.value = key;
+  themeSuccess.value = '';
+  themeError.value = '';
+  try {
+    await storeService.setTheme(key);
+    currentTheme.value = key;
+    if (profile.value) profile.value.theme = key;
+    themeSuccess.value = 'Tema atualizado';
+  } catch {
+    themeError.value = 'Não foi possível atualizar o tema. Tente novamente.';
+  } finally {
+    themeSaving.value = '';
+  }
+}
+
 const publicUrl = computed(() => `${window.location.origin}/u/${nick.value}`);
 
 async function load(): Promise<void> {
@@ -33,9 +69,19 @@ async function load(): Promise<void> {
     const user = await userService.me();
     nick.value = user.nick;
     authStore.setNick(user.nick);
-    const pub = await userService.getPublicProfile(user.nick);
+    const [pub, catalog] = await Promise.all([
+      userService.getPublicProfile(user.nick),
+      storeService.catalog()
+    ]);
     profile.value = pub;
     bioDraft.value = pub.bio;
+    currentTheme.value = pub.theme ?? 'default';
+    ownedThemes.value = [
+      'default',
+      ...catalog
+        .filter((item) => item.featureKey.startsWith('theme:') && item.owned)
+        .map((item) => item.featureKey.slice('theme:'.length))
+    ];
   } catch {
     error.value = 'Erro ao carregar perfil.';
   } finally {
@@ -231,6 +277,45 @@ onMounted(load);
       </div>
 
       <div class="edit-profile__section">
+        <h2>Tema do perfil</h2>
+        <div class="edit-profile__themes">
+          <div
+            v-for="option in themeOptions"
+            :key="option.key"
+            class="edit-profile__theme"
+            :class="{
+              'edit-profile__theme--active': currentTheme === option.key,
+              'edit-profile__theme--locked': !isThemeOwned(option.key)
+            }"
+          >
+            <button
+              class="edit-profile__theme-btn"
+              :class="`edit-profile__theme-swatch--${option.key}`"
+              :disabled="!isThemeOwned(option.key) || themeSaving === option.key"
+              @click="selectTheme(option.key)"
+            >
+              <span class="edit-profile__theme-label">{{ option.label }}</span>
+              <span
+                v-if="!isThemeOwned(option.key)"
+                class="edit-profile__theme-lock"
+              >🔒</span>
+            </button>
+            <span
+              v-if="currentTheme === option.key"
+              class="edit-profile__theme-current"
+            >Atual</span>
+            <RouterLink
+              v-else-if="!isThemeOwned(option.key)"
+              to="/loja"
+              class="edit-profile__theme-link"
+            >Ver na loja</RouterLink>
+          </div>
+        </div>
+        <p v-if="themeSuccess" class="edit-profile__success">{{ themeSuccess }}</p>
+        <p v-if="themeError" class="error">{{ themeError }}</p>
+      </div>
+
+      <div class="edit-profile__section">
         <button class="edit-profile__visitor-btn" @click="openVisitor">
           Ver como visitante
         </button>
@@ -389,5 +474,69 @@ onMounted(load);
 .edit-profile__visitor-btn {
   min-height: 40px;
   cursor: pointer;
+}
+
+.edit-profile__themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-sm);
+}
+
+.edit-profile__theme {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.edit-profile__theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 56px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-border);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.edit-profile__theme--active .edit-profile__theme-btn {
+  border-color: var(--color-primary);
+}
+
+.edit-profile__theme--locked .edit-profile__theme-btn {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.edit-profile__theme-swatch--default {
+  background: var(--color-bg-soft);
+}
+
+.edit-profile__theme-swatch--aurora {
+  background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+  color: #4c1d95;
+}
+
+.edit-profile__theme-swatch--oceano {
+  background: linear-gradient(135deg, #e0f2fe, #7dd3fc);
+  color: #075985;
+}
+
+.edit-profile__theme-swatch--grafite {
+  background: linear-gradient(135deg, #1f2229, #333842);
+  color: #e6e8ec;
+}
+
+.edit-profile__theme-current {
+  font-size: var(--font-small);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.edit-profile__theme-link {
+  font-size: var(--font-small);
+  font-weight: 500;
 }
 </style>

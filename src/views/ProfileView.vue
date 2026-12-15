@@ -7,6 +7,7 @@ import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import EmptyState from '@/components/layout/EmptyState.vue';
 import UserAvatar from '@/components/user/UserAvatar.vue';
+import QRCode from 'qrcode';
 
 const route = useRoute();
 const router = useRouter();
@@ -23,6 +24,19 @@ const following = ref(0);
 const isFollowing = ref(false);
 const followInProgress = ref(false);
 const followError = ref('');
+const theme = ref('default');
+const brandRemoved = ref(false);
+const badge = ref<'supporter' | 'founder' | null>(null);
+const qrCustom = ref(false);
+const qrDataUrl = ref('');
+
+const themeClass = computed(() =>
+  theme.value && theme.value !== 'default' ? `theme-${theme.value}` : ''
+);
+
+const publicUrl = computed(() =>
+  `${window.location.origin}/u/${nick.value}`
+);
 
 const myNick = ref<string | null>(authStore.nick);
 
@@ -63,11 +77,34 @@ async function loadProfile(): Promise<void> {
     followers.value = profile.followers;
     following.value = profile.following;
     isFollowing.value = profile.isFollowing ?? false;
+    theme.value = profile.theme ?? 'default';
+    brandRemoved.value = profile.brandRemoved ?? false;
+    badge.value = profile.badge ?? null;
+    qrCustom.value = profile.qrCustom ?? false;
+    if (qrCustom.value) {
+      await generateQr();
+    }
   } catch {
     notFound.value = true;
   } finally {
     inProgress.value = false;
   }
+}
+
+async function generateQr(): Promise<void> {
+  try {
+    qrDataUrl.value = await QRCode.toDataURL(publicUrl.value, { width: 240, margin: 1 });
+  } catch {
+    qrDataUrl.value = '';
+  }
+}
+
+function downloadQr(): void {
+  if (!qrDataUrl.value) return;
+  const link = document.createElement('a');
+  link.href = qrDataUrl.value;
+  link.download = `qr-${nick.value}.png`;
+  link.click();
 }
 
 loadMyNick();
@@ -97,7 +134,7 @@ async function toggleFollow(): Promise<void> {
 </script>
 
 <template>
-  <div class="profile-page">
+  <div class="profile-page" :class="themeClass">
     <div v-if="inProgress" class="profile-page__loading">Carregando...</div>
 
     <div v-else-if="notFound" class="profile-page__not-found">
@@ -116,7 +153,16 @@ async function toggleFollow(): Promise<void> {
         <div class="profile-card__avatar">
           <UserAvatar :nick="nick" :size="72" />
         </div>
-        <p class="profile-card__nick">@{{ nick }}</p>
+        <p class="profile-card__nick">
+          @{{ nick }}
+          <span
+            v-if="badge"
+            class="profile-card__badge"
+            :class="`profile-card__badge--${badge}`"
+          >
+            ★ {{ badge === 'founder' ? 'Fundador' : 'Apoiador' }}
+          </span>
+        </p>
         <p v-if="bio" class="profile-card__bio">{{ bio }}</p>
 
         <div class="profile-card__meta">
@@ -191,7 +237,24 @@ async function toggleFollow(): Promise<void> {
         message="Este perfil ainda não compartilhou nenhum link."
       />
 
-      <footer class="profile-footer">
+      <div v-if="qrCustom" class="profile-qr">
+        <h3 class="profile-qr__title">QR do seu perfil</h3>
+        <img
+          v-if="qrDataUrl"
+          class="profile-qr__image"
+          :src="qrDataUrl"
+          alt="QR code do perfil"
+        />
+        <button
+          v-if="qrDataUrl"
+          class="profile-qr__download"
+          @click="downloadQr"
+        >
+          Baixar QR
+        </button>
+      </div>
+
+      <footer v-if="!brandRemoved" class="profile-footer">
         <RouterLink to="/" class="profile-footer__link">
           Feito com Central de Links
         </RouterLink>
@@ -216,6 +279,102 @@ async function toggleFollow(): Promise<void> {
   flex-direction: column;
   align-items: center;
   min-height: 80vh;
+  background: var(--color-bg);
+}
+
+.theme-aurora {
+  --color-primary: #7c3aed;
+  --color-primary-hover: #6d28d9;
+  --color-primary-bg: rgba(124, 58, 237, 0.12);
+  --color-bg: #faf7ff;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-secondary: #5b5b66;
+  --color-border: #e6e0f5;
+}
+
+.theme-oceano {
+  --color-primary: #0369a1;
+  --color-primary-hover: #075985;
+  --color-primary-bg: rgba(3, 105, 161, 0.12);
+  --color-bg: #f2f8fc;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-secondary: #52616b;
+  --color-border: #d6e4ef;
+}
+
+.theme-grafite {
+  --color-primary: #94a3b8;
+  --color-primary-hover: #cbd5e1;
+  --color-primary-bg: rgba(148, 163, 184, 0.15);
+  --color-bg: #16181d;
+  --color-surface: #1f2229;
+  --color-text: #e6e8ec;
+  --color-text-secondary: #a8adb8;
+  --color-text-muted: #8b909c;
+  --color-border: #333842;
+}
+
+.profile-card__badge {
+  display: inline-block;
+  margin-left: var(--space-xs);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-small);
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.profile-card__badge--founder {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+.profile-card__badge--supporter {
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+  border: 1px solid var(--color-primary);
+}
+
+.profile-qr {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.profile-qr__title {
+  font-size: var(--font-section);
+  font-weight: 600;
+}
+
+.profile-qr__image {
+  width: 200px;
+  height: 200px;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.profile-qr__download {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.profile-qr__download:hover {
+  background: var(--color-primary-hover);
 }
 
 .profile-page__loading {
