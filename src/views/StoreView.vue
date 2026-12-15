@@ -1,13 +1,43 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, computed } from 'vue';
 import http from '@/http';
 import StoreService, { formatPrice } from '@/service/StoreService';
 import type StoreItem from '@/helper/DTOs/StoreItem';
 import type PurchaseData from '@/helper/DTOs/PurchaseData';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import CheckoutModal from '@/components/store/CheckoutModal.vue';
+import { previewAurora, previewOceano, previewGrafite, previewBrandRemove, previewQr, previewBadge, previewFounder } from '@/assets/store/previews';
+
 
 const storeService = new StoreService(http);
+
+interface Preview {
+  src: string;
+  alt: string;
+  fit?: 'cover' | 'contain';
+}
+
+const previews: Record<string, Preview> = {
+  'theme:aurora': { src: previewAurora, alt: 'Perfil público com o tema Aurora aplicado', fit: 'cover' },
+  'theme:oceano': { src: previewOceano, alt: 'Perfil público com o tema Oceano aplicado', fit: 'cover' },
+  'theme:grafite': { src: previewGrafite, alt: 'Perfil público com o tema Grafite aplicado', fit: 'cover' },
+  'brand:remove': {
+    src: previewBrandRemove,
+    alt: 'Antes e depois do rodapé do perfil, com e sem a marca Central de Links',
+    fit: 'contain'
+  },
+  'qr:custom': { src: previewQr, alt: 'Exemplo do QR code do perfil com personalização', fit: 'contain' },
+  'badge:supporter': {
+    src: previewBadge,
+    alt: 'Perfil público com o selo de apoiador ao lado do nick',
+    fit: 'cover'
+  },
+  'pack:founder': {
+    src: previewFounder,
+    alt: 'Perfil público com todos os itens do Pacote Fundador aplicados',
+    fit: 'cover'
+  }
+};
 
 const items = ref<StoreItem[]>([]);
 const purchases = ref<PurchaseData>({ items: [], payments: [] });
@@ -16,6 +46,14 @@ const error = ref('');
 const selectedItem = ref<StoreItem | null>(null);
 const refundingId = ref<string | null>(null);
 const downloadingId = ref<string | null>(null);
+const preview = ref<{ src: string; alt: string; title: string } | null>(null);
+
+const cards = computed(() =>
+  items.value.map((item) => ({
+    item,
+    preview: previews[item.featureKey] ?? null
+  }))
+);
 
 const statusLabels: Record<string, string> = {
   PENDING: 'Aguardando pagamento',
@@ -93,6 +131,18 @@ function closeCheckout(): void {
   selectedItem.value = null;
 }
 
+function openPreview(item: StoreItem, p: Preview): void {
+  preview.value = { src: p.src, alt: p.alt, title: item.title };
+}
+
+function closePreview(): void {
+  preview.value = null;
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') closePreview();
+}
+
 async function onPaid(): Promise<void> {
   selectedItem.value = null;
   await load();
@@ -112,7 +162,14 @@ async function refund(paymentId: string): Promise<void> {
   }
 }
 
-onMounted(load);
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown);
+  load();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown);
+});
 </script>
 
 <template>
@@ -124,20 +181,34 @@ onMounted(load);
 
     <template v-else>
       <div class="store__grid">
-        <article v-for="item in items" :key="item.featureKey" class="store-card">
-          <h3 class="store-card__title">{{ item.title }}</h3>
-          <p class="store-card__description">{{ item.description }}</p>
+        <article v-for="card in cards" :key="card.item.featureKey" class="store-card">
+          <button
+            v-if="card.preview"
+            type="button"
+            class="store-card__preview"
+            :aria-label="`Ampliar imagem: ${card.item.title}`"
+            @click="openPreview(card.item, card.preview)"
+          >
+            <img
+              :src="card.preview.src"
+              :alt="card.preview.alt"
+              :style="{ objectFit: card.preview.fit ?? 'cover' }"
+              loading="lazy"
+            />
+          </button>
+          <h3 class="store-card__title">{{ card.item.title }}</h3>
+          <p class="store-card__description">{{ card.item.description }}</p>
           <div class="store-card__footer">
-            <span v-if="item.owned" class="store-card__owned">Já é seu</span>
-            <span v-else-if="isCoveredByPack(item)" class="store-card__pack">
+            <span v-if="card.item.owned" class="store-card__owned">Já é seu</span>
+            <span v-else-if="isCoveredByPack(card.item)" class="store-card__pack">
               Incluído no Pacote Fundador
             </span>
             <button
               v-else
               class="store-card__buy"
-              @click="openCheckout(item)"
+              @click="openCheckout(card.item)"
             >
-              Comprar por {{ formatPrice(item.priceCents) }}
+              Comprar por {{ formatPrice(card.item.priceCents) }}
             </button>
           </div>
         </article>
@@ -189,6 +260,27 @@ onMounted(load);
       @close="closeCheckout"
       @paid="onPaid"
     />
+
+    <div
+      v-if="preview"
+      class="preview-overlay"
+      role="dialog"
+      aria-modal="true"
+      @click.self="closePreview"
+    >
+      <div class="preview-modal">
+        <button
+          type="button"
+          class="preview-modal__close"
+          aria-label="Fechar"
+          @click="closePreview"
+        >
+          ×
+        </button>
+        <p class="preview-modal__title">{{ preview.title }}</p>
+        <img class="preview-modal__image" :src="preview.src" :alt="preview.alt" />
+      </div>
+    </div>
   </section>
 </template>
 
@@ -217,6 +309,26 @@ onMounted(load);
   padding: var(--space-md);
   background: var(--color-surface);
   min-width: 0;
+}
+
+.store-card__preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  min-height: 0;
+  padding: 0;
+  margin-bottom: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-soft);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.store-card__preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .store-card__title {
@@ -361,5 +473,62 @@ onMounted(load);
 
 .store__receipt:disabled {
   opacity: 0.6;
+}
+
+.preview-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 300;
+}
+
+.preview-modal {
+  position: relative;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  width: 100%;
+  max-width: 860px;
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: var(--shadow-lg);
+}
+
+.preview-modal__title {
+  font-size: var(--font-section);
+  font-weight: 600;
+  padding-right: var(--space-xl);
+  margin-bottom: var(--space-sm);
+}
+
+.preview-modal__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.preview-modal__close {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-text-secondary);
+}
+
+.preview-modal__close:hover {
+  color: var(--color-text);
 }
 </style>

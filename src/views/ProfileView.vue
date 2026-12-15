@@ -272,6 +272,7 @@ async function toggleFollow(): Promise<void> {
 
 <style scoped>
 .profile-page {
+  color: var(--color-text);
   max-width: 560px;
   margin: 0 auto;
   padding: var(--space-lg) var(--content-padding);
