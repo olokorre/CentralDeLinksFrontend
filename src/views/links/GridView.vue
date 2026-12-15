@@ -328,13 +328,21 @@ loadLinks();
   -webkit-appearance: none;
   width: 36px;
   height: 20px;
+  min-height: 0;
+  padding: 0;
+  border: none;
   border-radius: 999px;
+  box-shadow: none;
   background: var(--color-bg-mute);
   position: relative;
   cursor: pointer;
   transition: background 0.2s;
   flex-shrink: 0;
   margin: 0;
+}
+
+.vis-toggle input:focus {
+  box-shadow: none;
 }
 
 .vis-toggle input::before {

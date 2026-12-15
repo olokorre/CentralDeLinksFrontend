@@ -20,6 +20,19 @@ export default class LinkService {
     }
 
     async getAll(page?: number, limit?: number): Promise<LinkWithVisibility[]> {
+        if (page !== undefined || limit !== undefined) return this.getPage(page, limit);
+        const all: LinkWithVisibility[] = [];
+        const pageSize = 100;
+        let current = 1;
+        for (;;) {
+            const links = await this.getPage(current, pageSize);
+            all.push(...links);
+            if (links.length < pageSize) return all;
+            current++;
+        }
+    }
+
+    private async getPage(page?: number, limit?: number): Promise<LinkWithVisibility[]> {
         const params: { page?: number, limit?: number } = {};
         if (page !== undefined) params.page = page;
         if (limit !== undefined) params.limit = limit;
