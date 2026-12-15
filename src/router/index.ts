@@ -73,6 +73,11 @@ const router = createRouter({
           component: () => import('../views/PessoasView.vue')
         },
         {
+          path: 'explorar',
+          name: 'explorar',
+          component: () => import('../views/ExplorarView.vue')
+        },
+        {
           path: 'search',
           redirect: { name: 'pessoas' }
         },
@@ -95,7 +100,7 @@ const router = createRouter({
   ]
 })
 
-const protectedRoutes = ['gridLinks', 'feed', 'formLinks', 'editLink', 'shareLink', 'inicio', 'configuracoes', 'pessoas', 'editProfile'];
+const protectedRoutes = ['gridLinks', 'feed', 'formLinks', 'editLink', 'shareLink', 'inicio', 'configuracoes', 'pessoas', 'explorar', 'editProfile'];
 const guestRoutes = ['login', 'Register'];
 
 router.beforeEach((to) => {

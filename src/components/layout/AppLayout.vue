@@ -19,6 +19,7 @@ const pageTitle = computed(() => {
     gridLinks: 'Meus links',
     feed: 'Feed',
     pessoas: 'Pessoas',
+    explorar: 'Explorar',
     profile: 'Perfil público',
     editProfile: 'Meu perfil',
     configuracoes: 'Configurações',
@@ -79,6 +80,10 @@ function handleSearch(e: Event) {
           <SideIcon name="pessoas" class="sidebar__link-icon" />
           Pessoas
         </RouterLink>
+        <RouterLink to="/explorar" class="sidebar__link">
+          <SideIcon name="explorar" class="sidebar__link-icon" />
+          Explorar
+        </RouterLink>
         <RouterLink to="/perfil" class="sidebar__link">
           <SideIcon name="perfil" class="sidebar__link-icon" />
           Meu perfil
@@ -110,6 +115,9 @@ function handleSearch(e: Event) {
       </RouterLink>
       <RouterLink to="/pessoas" class="bottom-bar__link" title="Pessoas">
         <SideIcon name="pessoas" />
+      </RouterLink>
+      <RouterLink to="/explorar" class="bottom-bar__link" title="Explorar">
+        <SideIcon name="explorar" />
       </RouterLink>
       <RouterLink to="/perfil" class="bottom-bar__link" title="Perfil">
         <SideIcon name="perfil" />

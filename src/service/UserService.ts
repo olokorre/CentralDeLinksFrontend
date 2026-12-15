@@ -1,5 +1,6 @@
 import Link from "@/domain/Link";
 import User from "@/domain/User";
+import type DiscoverUser from "@/helper/DTOs/DiscoverUser";
 import type PublicProfileData from "@/helper/DTOs/PublicProfileData";
 import type UserData from "@/helper/DTOs/UserData";
 import type { AxiosInstance } from "axios";
@@ -41,6 +42,21 @@ export default class UserService {
     async search(nick: string): Promise<User[]> {
         const response = await this.http.post('/user/search', { nick });
         return response.data.map((user: { id: string, nick: string }) => new User(user.id, user.nick));
+    }
+
+    async discover(page = 1, limit = 12): Promise<DiscoverUser[]> {
+        const response = await this.http.get('/user/discover', { params: { page, limit } });
+        return response.data.map((user: { nick: string, bio: string, avatarVersion: number, publicLinksCount: number }) => ({
+            nick: user.nick,
+            bio: user.bio,
+            avatarVersion: user.avatarVersion,
+            publicLinksCount: user.publicLinksCount
+        }));
+    }
+
+    async following(): Promise<string[]> {
+        const response = await this.http.get('/user/following');
+        return response.data.map((user: { nick: string }) => user.nick);
     }
 
     async getPublicProfile(nick: string): Promise<PublicProfileData> {

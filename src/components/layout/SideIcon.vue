@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'home' | 'links' | 'feed' | 'pessoas' | 'perfil' | 'configuracoes' | 'copiar'
+  name: 'home' | 'links' | 'feed' | 'pessoas' | 'explorar' | 'perfil' | 'configuracoes' | 'copiar'
 }>()
 </script>
 
@@ -36,6 +36,10 @@ defineProps<{
       <circle cx="9" cy="7" r="4" />
       <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
       <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </template>
+    <template v-else-if="name === 'explorar'">
+      <circle cx="12" cy="12" r="10" />
+      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
     </template>
     <template v-else-if="name === 'perfil'">
       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
