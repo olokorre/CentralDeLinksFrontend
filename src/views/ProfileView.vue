@@ -174,8 +174,8 @@ async function toggleFollow(): Promise<void> {
       <EmptyState
         v-else-if="isOwner"
         icon="🔗"
-        title="Seu perfil publico esta vazio"
-        message="Marque links como publicos para que eles aparecam aqui."
+        title="Seu perfil público esta vazio"
+        message="Marque links como públicos para que eles apareçam aqui."
       >
         <template #action>
           <button class="btn-primary" @click="goToLinks">Ir para Meus links</button>
@@ -184,8 +184,8 @@ async function toggleFollow(): Promise<void> {
       <EmptyState
         v-else
         icon="🔗"
-        title="Nenhum link publico ainda"
-        message="Este perfil ainda nao compartilhou nenhum link."
+        title="Nenhum link público ainda"
+        message="Este perfil ainda não compartilhou nenhum link."
       />
 
       <footer class="profile-footer">

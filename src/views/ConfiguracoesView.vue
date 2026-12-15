@@ -59,8 +59,7 @@ async function changePassword(): Promise<void> {
 <template>
   <section class="configuracoes">
     <PageHeader
-      title="Configuracoes"
-      description="Gerencie sua conta e sua seguranca"
+      description="Gerencie sua conta e sua segurança"
     />
 
     <div class="configuracoes__section">

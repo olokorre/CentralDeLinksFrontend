@@ -36,7 +36,7 @@ async function loadLinks(): Promise<void> {
   try {
     links.value = await linkService.getAll();
   } catch {
-    error.value = 'Nao foi possivel carregar os links. Tente novamente.';
+    error.value = 'Não foi possível carregar os links. Tente novamente.';
   } finally {
     inProgress.value = false;
   }
@@ -70,7 +70,7 @@ async function confirmDelete(link: LinkWithVisibility): Promise<void> {
     await linkService.remove(link);
     links.value = links.value.filter(l => l.id !== link.id);
   } catch {
-    error.value = 'Nao foi possivel excluir o link. Tente novamente.';
+    error.value = 'Não foi possível excluir o link. Tente novamente.';
   } finally {
     deleting.value = '';
     confirming.value = '';
@@ -87,14 +87,17 @@ async function toggleVisibility(link: LinkWithVisibility): Promise<void> {
     await linkService.changeVisibility(link.id, link.isPublic);
   } catch {
     link.isPublic = prev;
-    error.value = 'Nao foi possivel alterar a visibilidade.';
+    error.value = 'Não foi possível alterar a visibilidade.';
   } finally {
     toggling.value = '';
   }
 }
 
-function truncateUrl(url: string, max = 50): string {
-  return url.length > max ? url.slice(0, max) + '...' : url;
+function truncateUrl(url: string, max = 48): string {
+  if (url.length <= max) return url;
+  const head = Math.ceil(max * 0.6);
+  const tail = max - head;
+  return url.slice(0, head) + '…' + url.slice(url.length - tail);
 }
 
 loadLinks();
@@ -103,7 +106,6 @@ loadLinks();
 <template>
   <div class="grid-view">
     <PageHeader
-      title="Meus links"
       description="Gerencie seus links e a visibilidade de cada um"
     />
 
@@ -111,7 +113,7 @@ loadLinks();
       <input
         type="text"
         class="grid-view__search"
-        placeholder="Buscar por descricao ou URL..."
+        placeholder="Buscar por descrição ou URL..."
         v-model="search"
         autocomplete="off"
       />
@@ -119,7 +121,7 @@ loadLinks();
     </div>
 
     <div v-if="!hasPublicLinks && links.length" class="grid-view__banner">
-      Seu perfil publico esta vazio — marque links como publicos para
+      Seu perfil público esta vazio — marque links como públicos para
       aparecerem no seu perfil.
     </div>
 
@@ -130,7 +132,7 @@ loadLinks();
     </div>
 
     <div v-else-if="error && !links.length">
-      <EmptyState icon="⚠️" title="Nao foi possivel carregar" :message="error">
+      <EmptyState icon="⚠️" title="Não foi possível carregar" :message="error">
         <template #action>
           <button class="btn-primary" @click="loadLinks">
             Tentar de novo
@@ -143,10 +145,10 @@ loadLinks();
       <table class="grid-view__table">
         <thead>
           <tr>
-            <th>Descricao</th>
+            <th>Descrição</th>
             <th>URL</th>
             <th>Visibilidade</th>
-            <th>Acoes</th>
+            <th>Ações</th>
           </tr>
         </thead>
         <tbody>
@@ -169,19 +171,19 @@ loadLinks();
                   :disabled="toggling === link.id"
                   @change="toggleVisibility(link)"
                 />
-                <span>{{ link.isPublic ? 'Publico' : 'Privado' }}</span>
+                <span>{{ link.isPublic ? 'Público' : 'Privado' }}</span>
               </label>
             </td>
             <td class="cell-actions">
               <button
-                class="btn-sm btn-outline"
+                class="btn-quiet"
                 @click="goToEdit(link.id)"
                 title="Editar"
               >
                 Editar
               </button>
               <button
-                class="btn-sm btn-outline"
+                class="btn-quiet"
                 @click="goToShare(link.id)"
                 title="Compartilhar"
               >
@@ -221,7 +223,7 @@ loadLinks();
       v-else-if="!inProgress && links.length === 0"
       icon="🔗"
       title="Nenhum link ainda"
-      message="Comece a guardar suas perolas favoritas na Central de Links."
+      message="Comece a guardar suas pérolas favoritas na Central de Links."
     >
       <template #action>
         <button class="btn-primary" @click="goToNewLink">Novo link</button>
@@ -232,7 +234,7 @@ loadLinks();
       v-else-if="!inProgress && links.length && !filteredLinks.length"
       icon="🔍"
       title="Nenhum link encontrado"
-      message="Nenhum link corresponde a sua busca."
+      message="Nenhum link corresponde à sua busca."
     />
   </div>
 </template>
@@ -248,8 +250,7 @@ loadLinks();
 
 .grid-view__search {
   flex: 1;
-  min-width: 200px;
-  max-width: 360px;
+  min-width: 260px;
 }
 
 .grid-view__banner {
@@ -288,7 +289,7 @@ loadLinks();
 }
 
 .grid-view__table td {
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-md);
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
 }
@@ -298,8 +299,15 @@ loadLinks();
   min-width: 120px;
 }
 
+.cell-url {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .cell-url a {
-  word-break: break-all;
+  color: var(--color-text-secondary);
 }
 
 .cell-vis {
@@ -309,10 +317,45 @@ loadLinks();
 .vis-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   cursor: pointer;
   font-size: var(--font-small);
-  color: var(--color-text-secondary);
+  color: var(--color-text);
+}
+
+.vis-toggle input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--color-bg-mute);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.vis-toggle input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+
+.vis-toggle input:checked {
+  background: var(--color-primary);
+}
+
+.vis-toggle input:checked::before {
+  transform: translateX(16px);
 }
 
 .vis-toggle.disabled {
@@ -322,14 +365,31 @@ loadLinks();
 
 .cell-actions {
   display: flex;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   flex-wrap: nowrap;
+  align-items: center;
 }
 
 .btn-sm {
   font-size: var(--font-small);
-  min-height: 40px;
+  min-height: 32px;
   padding: var(--space-xs) var(--space-sm);
+}
+
+.btn-quiet {
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: var(--font-small);
+  min-height: 32px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+}
+
+.btn-quiet:hover {
+  background: var(--color-bg-mute);
+  color: var(--color-text);
 }
 
 .btn-danger {

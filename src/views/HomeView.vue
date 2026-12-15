@@ -50,7 +50,7 @@ const mockLinks = [
     </section>
 
     <section class="benefits">
-      <h2 class="benefits__title">Por que criar sua pagina?</h2>
+      <h2 class="benefits__title">Por que criar sua página?</h2>
       <div class="benefits__grid">
         <div class="benefit-card">
           <div class="benefit-card__icon">&#128279;</div>

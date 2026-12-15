@@ -19,7 +19,7 @@ async function loadFeed(): Promise<void> {
   try {
     links.value = await feedService.getFeed();
   } catch {
-    error.value = 'Nao foi possivel carregar o feed. Tente novamente.';
+    error.value = 'Não foi possível carregar o feed. Tente novamente.';
   } finally {
     inProgress.value = false;
   }
@@ -35,8 +35,7 @@ loadFeed();
 <template>
   <div class="feed-view">
     <PageHeader
-      title="Feed"
-      description="Os links publicos de quem voce segue"
+      description="Os links públicos de quem você segue"
     />
 
     <span class="error" v-if="error && links.length">{{ error }}</span>
@@ -46,7 +45,7 @@ loadFeed();
     </div>
 
     <div v-else-if="error && !links.length">
-      <EmptyState icon="⚠️" title="Nao foi possivel carregar" :message="error">
+      <EmptyState icon="⚠️" title="Não foi possível carregar" :message="error">
         <template #action>
           <button class="btn-primary" @click="loadFeed">Tentar de novo</button>
         </template>
@@ -78,7 +77,7 @@ loadFeed();
       v-else-if="!inProgress"
       icon="📰"
       title="Feed vazio"
-      message="Siga pessoas para ver os links publicos delas aqui."
+      message="Siga pessoas para ver os links públicos delas aqui."
     >
       <template #action>
         <button class="btn-primary" @click="goToPeople">

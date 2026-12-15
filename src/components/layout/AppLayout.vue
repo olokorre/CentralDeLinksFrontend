@@ -1,27 +1,28 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter, RouterView } from 'vue-router'
+import SideIcon from '@/components/layout/SideIcon.vue'
 import { useAuthStore } from '@/stores/auth'
 import http from '@/http'
 import UserService from '@/service/UserService'
-import centralMeme from '@/assets/central-meme.jpg'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const userService = new UserService(http)
 const nick = ref(authStore.nick ?? '')
-const showMeme = ref(false)
+
+const nickInitial = computed(() => (nick.value ? nick.value.charAt(0).toUpperCase() : '?'))
 
 const pageTitle = computed(() => {
   const titles: Record<string, string> = {
-    inicio: 'Inicio',
+    inicio: 'Início',
     gridLinks: 'Meus links',
     feed: 'Feed',
     pessoas: 'Pessoas',
-    profile: 'Perfil',
+    profile: 'Perfil público',
     editProfile: 'Meu perfil',
-    configuracoes: 'Configuracoes',
+    configuracoes: 'Configurações',
   }
   return titles[String(route.name)] ?? 'Central de Links'
 })
@@ -61,61 +62,52 @@ function handleSearch(e: Event) {
 
       <nav class="sidebar__nav">
         <RouterLink to="/inicio" class="sidebar__link">
-          <span class="sidebar__link-icon">🏠</span>
-          Inicio
+          <SideIcon name="home" class="sidebar__link-icon" />
+          Início
         </RouterLink>
         <RouterLink to="/links" class="sidebar__link">
-          <span class="sidebar__link-icon">🔗</span>
+          <SideIcon name="links" class="sidebar__link-icon" />
           Meus links
         </RouterLink>
         <RouterLink to="/feed" class="sidebar__link">
-          <span class="sidebar__link-icon">📰</span>
+          <SideIcon name="feed" class="sidebar__link-icon" />
           Feed
         </RouterLink>
         <RouterLink to="/pessoas" class="sidebar__link">
-          <span class="sidebar__link-icon">👥</span>
+          <SideIcon name="pessoas" class="sidebar__link-icon" />
           Pessoas
         </RouterLink>
         <RouterLink to="/perfil" class="sidebar__link">
-          <span class="sidebar__link-icon">👤</span>
+          <SideIcon name="perfil" class="sidebar__link-icon" />
           Meu perfil
         </RouterLink>
         <RouterLink to="/configuracoes" class="sidebar__link">
-          <span class="sidebar__link-icon">⚙️</span>
-          Configuracoes
+          <SideIcon name="configuracoes" class="sidebar__link-icon" />
+          Configurações
         </RouterLink>
       </nav>
 
       <div class="sidebar__footer">
         <span class="sidebar__nick">@{{ nick }}</span>
         <button class="sidebar__logout" @click="logout">Sair</button>
-        <button
-          class="sidebar__egg"
-          type="button"
-          title="Nao clique aqui"
-          aria-label="Easter egg"
-          @click="showMeme = true"
-        >
-          ·
-        </button>
       </div>
     </aside>
 
     <div class="mobile-bottom-bar">
-      <RouterLink to="/inicio" class="bottom-bar__link" title="Inicio">
-        <span>🏠</span>
+      <RouterLink to="/inicio" class="bottom-bar__link" title="Início">
+        <SideIcon name="home" />
       </RouterLink>
       <RouterLink to="/links" class="bottom-bar__link" title="Links">
-        <span>🔗</span>
+        <SideIcon name="links" />
       </RouterLink>
       <RouterLink to="/feed" class="bottom-bar__link" title="Feed">
-        <span>📰</span>
+        <SideIcon name="feed" />
       </RouterLink>
       <RouterLink to="/pessoas" class="bottom-bar__link" title="Pessoas">
-        <span>👥</span>
+        <SideIcon name="pessoas" />
       </RouterLink>
       <RouterLink to="/perfil" class="bottom-bar__link" title="Perfil">
-        <span>👤</span>
+        <SideIcon name="perfil" />
       </RouterLink>
     </div>
 
@@ -123,16 +115,20 @@ function handleSearch(e: Event) {
       <header class="topbar">
         <h1 class="topbar__title">{{ pageTitle }}</h1>
         <div class="topbar__right">
-          <input
-            class="topbar__search"
-            type="text"
-            placeholder="Buscar pessoas..."
-            @keyup.enter="handleSearch"
-          />
+          <div class="topbar__search-group">
+            <SideIcon name="pessoas" class="topbar__search-icon" />
+            <input
+              class="topbar__search"
+              type="text"
+              placeholder="Buscar pessoas..."
+              @keyup.enter="handleSearch"
+            />
+          </div>
           <RouterLink
             to="/perfil"
             class="topbar__avatar"
           >
+            <span class="topbar__avatar-circle">{{ nickInitial }}</span>
             <span class="topbar__avatar-nick">@{{ nick }}</span>
           </RouterLink>
         </div>
@@ -143,22 +139,6 @@ function handleSearch(e: Event) {
       </main>
     </div>
 
-    <div
-      v-if="showMeme"
-      class="meme-overlay"
-      @click.self="showMeme = false"
-    >
-      <div class="meme-modal">
-        <img
-          :src="centralMeme"
-          alt="Central de Links easter egg"
-          class="meme-modal__img"
-        />
-        <button class="meme-modal__close" @click="showMeme = false">
-          Fechar
-        </button>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -194,10 +174,13 @@ function handleSearch(e: Event) {
 
 .sidebar__nav {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding: var(--space-md) 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  justify-content: safe center;
+  gap: var(--space-xs);
 }
 
 .sidebar__link {
@@ -225,9 +208,8 @@ function handleSearch(e: Event) {
 }
 
 .sidebar__link-icon {
-  font-size: 18px;
   width: 24px;
-  text-align: center;
+  height: 24px;
 }
 
 .sidebar__footer {
@@ -257,62 +239,6 @@ function handleSearch(e: Event) {
 .sidebar__logout:hover {
   background: hsla(0, 0%, 100%, 0.1);
   color: #fff;
-}
-
-.sidebar__egg {
-  background: transparent;
-  border: none;
-  color: var(--color-sidebar-text);
-  align-self: center;
-  min-width: 40px;
-  min-height: 40px;
-  font-size: var(--font-body);
-  line-height: 1;
-  opacity: 0.25;
-  transition: opacity 0.2s;
-}
-
-.sidebar__egg:hover {
-  opacity: 0.8;
-}
-
-.meme-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 200;
-  padding: var(--space-lg);
-}
-
-.meme-modal {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-md);
-  max-width: 90vw;
-}
-
-.meme-modal__img {
-  max-width: 100%;
-  max-height: 70vh;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-}
-
-.meme-modal__close {
-  background: transparent;
-  border: 1px solid hsla(0, 0%, 100%, 0.4);
-  color: #fff;
-  min-height: 40px;
-  padding: var(--space-sm) var(--space-lg);
-  border-radius: var(--radius-sm);
-}
-
-.meme-modal__close:hover {
-  background: hsla(0, 0%, 100%, 0.15);
 }
 
 .mobile-bottom-bar {
@@ -350,26 +276,69 @@ function handleSearch(e: Event) {
   display: flex;
   align-items: center;
   gap: var(--space-md);
+  margin-left: var(--space-lg);
+}
+
+.topbar__search-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-sm);
+  min-height: 40px;
+  width: 260px;
+}
+
+.topbar__search-icon {
+  color: var(--color-text-muted);
 }
 
 .topbar__search {
-  min-height: 40px;
+  min-height: 38px;
   font-size: var(--font-body-sm);
-  padding: var(--space-xs) var(--space-sm);
-  width: 200px;
+  padding: 0;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+}
+
+.topbar__search:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .topbar__avatar {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   color: var(--color-text);
   text-decoration: none;
   font-size: var(--font-body-sm);
   font-weight: 500;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  transition: background 0.2s, color 0.2s;
+}
+
+.topbar__avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: var(--font-body);
+  text-transform: uppercase;
 }
 
 .topbar__avatar:hover {
+  background: var(--color-primary-bg);
   color: var(--color-primary);
 }
 
@@ -380,9 +349,7 @@ function handleSearch(e: Event) {
 .content {
   flex: 1;
   padding: var(--content-padding);
-  max-width: var(--content-max-width);
   width: 100%;
-  align-self: flex-start;
 }
 
 @media (max-width: 899px) {

@@ -46,7 +46,7 @@ async function loadLink(): Promise<void> {
       originalIsPublic.value = found.isPublic;
     }
   } catch {
-    error.value = 'Nao foi possivel carregar o link.';
+    error.value = 'Não foi possível carregar o link.';
   } finally {
     inProgress.value = false;
   }
@@ -92,7 +92,7 @@ async function submitHandler(): Promise<void> {
   } catch {
     inProgress.value = false;
     error.value =
-      'Nao foi possivel salvar o link. Verifique os dados e tente novamente.';
+      'Não foi possível salvar o link. Verifique os dados e tente novamente.';
   }
 }
 
@@ -105,12 +105,12 @@ if (isEditing.value) {
   <div class="form-view">
     <PageHeader
       :title="isEditing ? 'Editar link' : 'Novo link'"
-      description="Guarde um link e escolha se ele aparece no seu perfil publico"
+      description="Guarde um link e escolha se ele aparece no seu perfil público"
     />
 
     <form @submit.prevent="submitHandler">
       <div class="form-view__field">
-        <label for="desc">Descricao</label>
+        <label for="desc">Descrição</label>
         <input
           type="text"
           id="desc"
@@ -146,7 +146,7 @@ if (isEditing.value) {
           <span>{{ isPublic ? 'Publico' : 'Privado' }}</span>
         </label>
         <p class="form-view__hint">
-          Publico aparece no seu perfil publico
+          Publico aparece no seu perfil público
         </p>
       </div>
 
@@ -183,6 +183,14 @@ if (isEditing.value) {
   font-size: var(--font-body-sm);
   margin-bottom: var(--space-xs);
   color: var(--color-text);
+}
+
+.form-view__field label.vis-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: 0;
+  white-space: nowrap;
 }
 
 .form-view__field input[type='text'] {

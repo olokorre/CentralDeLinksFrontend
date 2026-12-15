@@ -19,18 +19,18 @@ const router = createRouter({
           path: 'u/:nick',
           name: 'profile',
           component: () => import('../views/ProfileView.vue')
+        },
+        {
+          path: 'login',
+          name: 'login',
+          component: () => import('../views/auth/LoginView.vue')
+        },
+        {
+          path: 'register',
+          name: 'Register',
+          component: () => import('../views/auth/RegisterView.vue')
         }
       ]
-    },
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('../views/auth/LoginView.vue')
-    },
-    {
-      path: '/register',
-      name: 'Register',
-      component: () => import('../views/auth/RegisterView.vue')
     },
     {
       path: '/',

@@ -51,3 +51,62 @@ async function submitHandler(event: Event): Promise<void> {
         </div>
     </form>
 </template>
+<style scoped>
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.form-box label {
+  font-size: var(--font-body-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  margin-top: var(--space-xs);
+}
+
+.form-box input:not([type='submit']) {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-body);
+  box-sizing: border-box;
+}
+
+.form-box input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-bg);
+}
+
+.form-box input[type='submit'] {
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--space-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: var(--font-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-box input[type='submit']:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.form-box input[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+</style>

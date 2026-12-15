@@ -1,13 +1,13 @@
 <script setup lang="ts">
 defineProps<{
-  title: string
+  title?: string
   description?: string
 }>()
 </script>
 
 <template>
   <div class="page-header">
-    <h1 class="page-header__title">{{ title }}</h1>
+    <h1 v-if="title" class="page-header__title">{{ title }}</h1>
     <p v-if="description" class="page-header__description">{{ description }}</p>
   </div>
 </template>

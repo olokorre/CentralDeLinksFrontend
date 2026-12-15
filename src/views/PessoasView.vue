@@ -69,7 +69,6 @@ onMounted(searchFromRoute);
 <template>
   <section class="pessoas-view">
     <PageHeader
-      title="Pessoas"
       description="Encontre usuários pelo nome de usuário"
     />
 
@@ -98,7 +97,7 @@ onMounted(searchFromRoute);
     <div v-else-if="error && !results.length">
       <EmptyState
         icon="⚠️"
-        title="Nao foi possivel buscar"
+        title="Não foi possível buscar"
         :message="error"
       >
         <template #action>

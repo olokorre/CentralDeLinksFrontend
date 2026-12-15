@@ -6,7 +6,7 @@ import http from '@/http'
 import UserService from '@/service/UserService'
 import LinkService from '@/service/LinkService'
 import FeedService from '@/service/FeedService'
-import PageHeader from '@/components/layout/PageHeader.vue'
+import SideIcon from '@/components/layout/SideIcon.vue'
 
 const authStore = useAuthStore()
 const userService = new UserService(http)
@@ -38,7 +38,7 @@ async function loadData(): Promise<void> {
       nick.value = user.nick
       authStore.setNick(user.nick)
     } catch {
-      error.value = 'Nao foi possivel carregar seus dados.'
+      error.value = 'Não foi possível carregar seus dados.'
     }
   }
   try {
@@ -46,7 +46,7 @@ async function loadData(): Promise<void> {
     totalLinks.value = all.length
     publicLinks.value = all.filter(l => l.isPublic).length
   } catch {
-    error.value = 'Nao foi possivel carregar seus links.'
+    error.value = 'Não foi possível carregar seus links.'
   }
   try {
     const feed = await feedService.getFeed()
@@ -55,7 +55,7 @@ async function loadData(): Promise<void> {
       url: l.url
     }))
   } catch {
-    error.value = 'Nao foi possivel carregar o feed.'
+    error.value = 'Não foi possível carregar o feed.'
   }
 }
 
@@ -74,10 +74,9 @@ async function copyPublicUrl() {
 
 <template>
   <div class="home-logada">
-    <PageHeader
-      title="Ola, @{{ nick }}!"
-      description="Bem-vindo de volta a Central de Links"
-    />
+    <p class="home-logada__greeting">
+      Olá, <strong>@{{ nick }}</strong>! Bem-vindo de volta à Central de Links.
+    </p>
 
     <div v-if="error" class="home-logada__error">
       <span class="error">{{ error }}</span>
@@ -86,23 +85,23 @@ async function copyPublicUrl() {
 
     <div class="home-logada__actions">
       <RouterLink to="/link" class="action-card">
-        <span class="action-card__icon">+</span>
+        <SideIcon name="links" class="action-card__icon" />
         <span class="action-card__label">Novo link</span>
       </RouterLink>
 
       <RouterLink :to="`/u/${nick}`" class="action-card">
-        <span class="action-card__icon">@</span>
+        <SideIcon name="perfil" class="action-card__icon" />
         <span class="action-card__label">Meu perfil</span>
       </RouterLink>
 
       <button class="action-card" @click="copyPublicUrl">
-        <span class="action-card__icon">C</span>
-        <span class="action-card__label">Copiar URL publica</span>
+        <SideIcon name="copiar" class="action-card__icon" />
+        <span class="action-card__label">Copiar URL pública</span>
       </button>
     </div>
 
     <p v-if="copyFeedback" class="home-logada__toast">
-      URL publica copiada!
+      URL pública copiada!
     </p>
 
     <div class="home-logada__summary">
@@ -110,13 +109,13 @@ async function copyPublicUrl() {
         <h3 class="summary-card__title">Links salvos</h3>
         <p class="summary-card__count">{{ totalLinks }}</p>
         <p class="summary-card__hint">
-          {{ publicLinks }} publico{{ publicLinks !== 1 ? 's' : '' }}
+          {{ publicLinks }} público{{ publicLinks !== 1 ? 's' : '' }}
         </p>
       </div>
     </div>
 
     <div v-if="feedLinks.length" class="home-logada__feed">
-      <h3 class="home-logada__feed-title">Ultimos do feed</h3>
+      <h3 class="home-logada__feed-title">Últimos do feed</h3>
       <div
         class="feed-mini-card"
         v-for="(item, i) in feedLinks"
@@ -136,6 +135,17 @@ async function copyPublicUrl() {
 </template>
 
 <style scoped>
+.home-logada__greeting {
+  font-size: var(--font-body);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-lg);
+}
+
+.home-logada__greeting strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 .home-logada__error {
   display: flex;
   align-items: center;
@@ -145,10 +155,10 @@ async function copyPublicUrl() {
 }
 
 .home-logada__actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: var(--space-md);
   margin-bottom: var(--space-xl);
-  flex-wrap: wrap;
 }
 
 .action-card {
@@ -157,7 +167,8 @@ async function copyPublicUrl() {
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  width: 160px;
+  width: 100%;
+  height: 100%;
   padding: var(--space-lg) var(--space-md);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -167,7 +178,7 @@ async function copyPublicUrl() {
   cursor: pointer;
   font-size: var(--font-body-sm);
   transition: border-color 0.2s, box-shadow 0.2s;
-  min-height: 40px;
+  min-height: 120px;
 }
 
 .action-card:hover {
@@ -175,11 +186,7 @@ async function copyPublicUrl() {
   box-shadow: var(--shadow-md);
 }
 
-.action-card__icon {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1;
-}
+.action-card__icon { width: 24px; height: 24px; color: var(--color-primary); flex-shrink: 0; }
 
 .action-card__label {
   font-weight: 500;

@@ -69,8 +69,7 @@ onMounted(load);
 <template>
   <section class="edit-profile">
     <PageHeader
-      title="Meu perfil"
-      description="Ajuste sua bio e veja como seu perfil publico aparece"
+      description="Ajuste sua bio e veja como seu perfil público aparece"
     />
 
     <p v-if="error" class="error">{{ error }}</p>
