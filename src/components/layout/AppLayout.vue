@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter, RouterView } from 'vue-router'
 import SideIcon from '@/components/layout/SideIcon.vue'
+import UserAvatar from '@/components/user/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
 import http from '@/http'
 import UserService from '@/service/UserService'
@@ -12,8 +13,6 @@ const authStore = useAuthStore()
 const userService = new UserService(http)
 const nick = ref(authStore.nick ?? '')
 
-const nickInitial = computed(() => (nick.value ? nick.value.charAt(0).toUpperCase() : '?'))
-
 const pageTitle = computed(() => {
   const titles: Record<string, string> = {
     inicio: 'Início',
@@ -23,6 +22,9 @@ const pageTitle = computed(() => {
     profile: 'Perfil público',
     editProfile: 'Meu perfil',
     configuracoes: 'Configurações',
+    shareLink: 'Compartilhar',
+    formLinks: 'Novo link',
+    editLink: 'Editar link',
   }
   return titles[String(route.name)] ?? 'Central de Links'
 })
@@ -88,7 +90,10 @@ function handleSearch(e: Event) {
       </nav>
 
       <div class="sidebar__footer">
-        <span class="sidebar__nick">@{{ nick }}</span>
+        <div class="sidebar__user">
+          <UserAvatar :nick="nick" :size="40" />
+          <span class="sidebar__nick">@{{ nick }}</span>
+        </div>
         <button class="sidebar__logout" @click="logout">Sair</button>
       </div>
     </aside>
@@ -128,7 +133,7 @@ function handleSearch(e: Event) {
             to="/perfil"
             class="topbar__avatar"
           >
-            <span class="topbar__avatar-circle">{{ nickInitial }}</span>
+            <UserAvatar :nick="nick" :size="32" />
             <span class="topbar__avatar-nick">@{{ nick }}</span>
           </RouterLink>
         </div>
@@ -220,6 +225,12 @@ function handleSearch(e: Event) {
   gap: var(--space-sm);
 }
 
+.sidebar__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .sidebar__nick {
   font-size: var(--font-small);
   opacity: 0.8;
@@ -248,6 +259,7 @@ function handleSearch(e: Event) {
 .main-area {
   margin-left: var(--sidebar-width);
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -267,6 +279,11 @@ function handleSearch(e: Event) {
 }
 
 .topbar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-section);
   font-weight: 600;
   color: var(--color-text);
@@ -277,6 +294,7 @@ function handleSearch(e: Event) {
   align-items: center;
   gap: var(--space-md);
   margin-left: var(--space-lg);
+  flex-shrink: 0;
 }
 
 .topbar__search-group {
@@ -323,20 +341,6 @@ function handleSearch(e: Event) {
   transition: background 0.2s, color 0.2s;
 }
 
-.topbar__avatar-circle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-primary-bg);
-  color: var(--color-primary);
-  font-weight: 700;
-  font-size: var(--font-body);
-  text-transform: uppercase;
-}
-
 .topbar__avatar:hover {
   background: var(--color-primary-bg);
   color: var(--color-primary);
@@ -348,6 +352,7 @@ function handleSearch(e: Event) {
 
 .content {
   flex: 1;
+  min-width: 0;
   padding: var(--content-padding);
   width: 100%;
 }
@@ -366,8 +371,12 @@ function handleSearch(e: Event) {
     padding: 0 var(--space-md);
   }
 
-  .topbar__search {
+  .topbar__search-group {
     width: 140px;
+  }
+
+  .topbar__avatar-nick {
+    display: none;
   }
 
   .content {

@@ -6,6 +6,7 @@ import UserService from '@/service/UserService';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import EmptyState from '@/components/layout/EmptyState.vue';
+import UserAvatar from '@/components/user/UserAvatar.vue';
 import type User from '@/domain/User';
 
 const route = useRoute();
@@ -110,6 +111,7 @@ onMounted(searchFromRoute);
 
     <div v-else-if="results.length" class="pessoas-view__results">
       <div class="pessoas-view__result" v-for="user in results" :key="user.id">
+        <UserAvatar :nick="user.nick" :size="32" />
         <RouterLink class="pessoas-view__nick" :to="`/u/${user.nick}`">
           @{{ user.nick }}
         </RouterLink>

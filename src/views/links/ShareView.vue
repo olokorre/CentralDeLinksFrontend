@@ -7,7 +7,7 @@ import type User from '@/domain/User';
 import LinkService from '@/service/LinkService';
 import type Link from '@/domain/Link';
 import SelectUser from '@/components/user/SelectUser.vue';
-import AppNav from '@/components/AppNav.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 
 const nick = ref('');
 let searchTimer: any;
@@ -18,6 +18,8 @@ const link = ref<Link>();
 const loadError = ref('');
 const me = ref<User>();
 const users = ref<User[]>([]);
+const searching = ref(false);
+const searched = ref(false);
 const componentKey = ref(0);
 
 function goBack(): void {
@@ -37,60 +39,125 @@ onMounted(async () => {
 
 watchEffect(() => {
     if (searchTimer) clearTimeout(searchTimer);
-    if (!nick.value) return;
+    searched.value = false;
+    const term = nick.value.trim();
+    if (!term) {
+        users.value = [];
+        componentKey.value++;
+        return;
+    }
     searchTimer = setTimeout(async () => {
+        searching.value = true;
         try {
-            const found = await userService.search(nick.value);
+            const found = await userService.search(term);
             users.value = found.filter(user => user.id !== me.value?.id);
-            componentKey.value++;
         } catch (e) {
             users.value = [];
+        } finally {
+            searching.value = false;
+            searched.value = true;
             componentKey.value++;
         }
-    }, 800);
+    }, 600);
 });
 </script>
 
 <template>
-    <header>
-        <h1>Compartilhar um link</h1>
-        <h3 v-if="link">Selecione o felizardo que receberá {{ link.description }}</h3>
-    </header>
-    <main>
-        <span class="error" v-if="loadError">{{ loadError }} <RouterLink to="/links">Voltar</RouterLink></span>
+    <div class="share-view">
+        <PageHeader
+            title="Compartilhar link"
+            :description="link
+                ? `Escolha quem vai receber “${link.description}”`
+                : 'Escolha quem vai receber este link'"
+        />
+
+        <p class="error" v-if="loadError">{{ loadError }}</p>
+
         <template v-if="link">
-            <h3>Selecione um usuário da lista</h3>
-            <br>
-            <label for="nick">Busque: </label>
-            <input type="text" id="nick" v-model="nick" placeholder="joao" autocomplete="off">
-            <div :key="componentKey">
-                <SelectUser v-for="(user, index) in users" :key="user.id"
-                    :index="index+1" :user="user" :link="link"
-                    @shared="goBack()"></SelectUser>
+            <div class="share-view__field">
+                <label for="nick">Buscar pessoa</label>
+                <input
+                    type="text"
+                    id="nick"
+                    v-model="nick"
+                    placeholder="Digite o nick..."
+                    autocomplete="off"
+                />
+            </div>
+
+            <p class="share-view__hint" v-if="!nick.trim()">
+                Digite um nick para encontrar pessoas.
+            </p>
+            <p class="share-view__hint" v-else-if="searching">Buscando...</p>
+            <p class="share-view__hint" v-else-if="searched && !users.length">
+                Nenhuma pessoa encontrada.
+            </p>
+
+            <div class="share-view__list" v-else-if="users.length" :key="componentKey">
+                <SelectUser
+                    v-for="(user, index) in users"
+                    :key="user.id"
+                    :index="index + 1"
+                    :user="user"
+                    :link="link"
+                    @shared="goBack()"
+                />
             </div>
         </template>
-    </main>
-    <footer>
-        <RouterLink to="/links">Voltar</RouterLink>
-    </footer>
-    <AppNav />
+
+        <div class="share-view__actions">
+            <RouterLink to="/links" class="btn-outline share-view__back">
+                Voltar
+            </RouterLink>
+        </div>
+    </div>
 </template>
 
-<style>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+<style scoped>
+.share-view {
+    max-width: 560px;
 }
 
-h1 {
-  font-weight: 500;
-  font-size: 2.6rem;
+.share-view__field {
+    margin-bottom: var(--space-md);
 }
 
-.error {
-  color: red;
+.share-view__field label {
+    display: block;
+    font-weight: 600;
+    font-size: var(--font-body-sm);
+    margin-bottom: var(--space-xs);
+    color: var(--color-text);
+}
+
+.share-view__field input[type='text'] {
+    width: 100%;
+}
+
+.share-view__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-small);
+}
+
+.share-view__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.share-view__actions {
+    margin-top: var(--space-lg);
+}
+
+.share-view__back {
+    text-decoration: none;
+    font-size: var(--font-body-sm);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    color: var(--color-primary);
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
 }
 </style>

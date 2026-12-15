@@ -6,6 +6,7 @@ import { ref, computed } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import EmptyState from '@/components/layout/EmptyState.vue';
+import UserAvatar from '@/components/user/UserAvatar.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -112,7 +113,9 @@ async function toggleFollow(): Promise<void> {
 
     <template v-else>
       <div class="profile-card">
-        <div class="profile-card__avatar"></div>
+        <div class="profile-card__avatar">
+          <UserAvatar :nick="nick" :size="72" />
+        </div>
         <p class="profile-card__nick">@{{ nick }}</p>
         <p v-if="bio" class="profile-card__bio">{{ bio }}</p>
 
@@ -248,12 +251,9 @@ async function toggleFollow(): Promise<void> {
 }
 
 .profile-card__avatar {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: var(--color-bg-mute);
-  margin: 0 auto var(--space-md);
-  border: 3px solid var(--color-primary-bg);
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-md);
 }
 
 .profile-card__nick {

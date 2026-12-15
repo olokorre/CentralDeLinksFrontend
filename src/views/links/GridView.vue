@@ -121,7 +121,7 @@ loadLinks();
     </div>
 
     <div v-if="!hasPublicLinks && links.length" class="grid-view__banner">
-      Seu perfil público esta vazio — marque links como públicos para
+      Seu perfil público está vazio — marque links como públicos para
       aparecerem no seu perfil.
     </div>
 
@@ -152,14 +152,14 @@ loadLinks();
           </tr>
         </thead>
         <tbody>
-          <tr v-for="link in filteredLinks" :key="link.id">
-            <td class="cell-desc">{{ link.description }}</td>
-            <td class="cell-url">
+          <tr v-for="link in filteredLinks" :key="link.id" class="link-row">
+            <td class="cell-desc" data-label="Descrição">{{ link.description }}</td>
+            <td class="cell-url" data-label="URL">
               <a :href="link.url" target="_blank" :title="link.url">
                 {{ truncateUrl(link.url) }}
               </a>
             </td>
-            <td class="cell-vis">
+            <td class="cell-vis" data-label="Visibilidade">
               <label
                 class="vis-toggle"
                 :class="{ disabled: toggling === link.id }"
@@ -174,7 +174,7 @@ loadLinks();
                 <span>{{ link.isPublic ? 'Público' : 'Privado' }}</span>
               </label>
             </td>
-            <td class="cell-actions">
+            <td class="cell-actions" data-label="Ações">
               <button
                 class="btn-quiet"
                 @click="goToEdit(link.id)"
@@ -328,21 +328,16 @@ loadLinks();
   -webkit-appearance: none;
   width: 36px;
   height: 20px;
-  min-height: 0;
-  padding: 0;
-  border: none;
   border-radius: 999px;
-  box-shadow: none;
   background: var(--color-bg-mute);
   position: relative;
   cursor: pointer;
   transition: background 0.2s;
   flex-shrink: 0;
   margin: 0;
-}
-
-.vis-toggle input:focus {
-  box-shadow: none;
+  min-height: 0;
+  height: 20px;
+  width: 36px;
 }
 
 .vis-toggle input::before {
@@ -413,5 +408,62 @@ loadLinks();
   display: flex;
   gap: var(--space-xs);
   align-items: center;
+}
+
+@media (max-width: 719px) {
+  .grid-view__table-wrap {
+    overflow-x: visible;
+  }
+
+  .grid-view__table,
+  .grid-view__table tbody,
+  .grid-view__table tr,
+  .grid-view__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .grid-view__table thead {
+    display: none;
+  }
+
+  .link-row {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) 0;
+    margin-bottom: var(--space-sm);
+  }
+
+  .grid-view__table td {
+    padding: var(--space-xs) var(--space-md);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .grid-view__table tr:last-child td:last-child {
+    border-bottom: none;
+  }
+
+  .grid-view__table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--font-small);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    margin-bottom: 2px;
+  }
+
+  .cell-actions {
+    flex-wrap: wrap;
+  }
+
+  .cell-url {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .cell-url a {
+    word-break: break-all;
+  }
 }
 </style>

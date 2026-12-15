@@ -4,6 +4,7 @@ import type PublicProfileData from "@/helper/DTOs/PublicProfileData";
 import type UserData from "@/helper/DTOs/UserData";
 import type { AxiosInstance } from "axios";
 import { useAuthStore } from "@/stores/auth";
+import configuration from "@/configuration";
 
 export default class UserService {
 
@@ -75,6 +76,15 @@ export default class UserService {
             newPassword,
             rePassword
         });
+    }
+
+    avatarUrl(nick: string): string {
+        return `${configuration.baseUrl}/profile/${encodeURIComponent(nick)}/avatar`;
+    }
+
+    async uploadAvatar(image: string): Promise<number> {
+        const response = await this.http.post('/profile/avatar', { image });
+        return response.data.avatarVersion;
     }
 
 }
