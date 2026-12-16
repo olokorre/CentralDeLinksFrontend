@@ -7,6 +7,7 @@ const authStore = useAuthStore()
 
 <template>
   <div class="public-layout">
+    <a href="#main" class="skip-link">Pular para o conteúdo</a>
     <header class="public-topbar">
       <RouterLink to="/" class="public-topbar__logo">
         Central de Links
@@ -18,7 +19,7 @@ const authStore = useAuthStore()
         </RouterLink>
       </nav>
     </header>
-    <main class="public-content">
+    <main id="main" class="public-content" tabindex="-1">
       <RouterView />
     </main>
   </div>
@@ -29,6 +30,24 @@ const authStore = useAuthStore()
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: var(--space-sm);
+  top: var(--space-sm);
 }
 
 .public-topbar {

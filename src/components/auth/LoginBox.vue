@@ -40,12 +40,16 @@ async function submitHandler(event: Event): Promise<void> {
             <label for="nick">Nome de usuário</label>
             <input type="text" placeholder="joao" name="nick"
                 id="nick" v-model="nick" required
+                :aria-invalid="error ? 'true' : 'false'"
+                :aria-describedby="error ? 'login-error' : undefined"
                 v-bind:disabled="inProgress" v-bind:class="(error) ? 'error' : ''">
                 <label for="password">Senha</label>
             <input type="password" placeholder="******"
                 name="password" id="password" autocomplete="current-password" v-model="password"
-                required v-bind:disabled=inProgress v-bind:class="(error) ? 'error' : ''">
-            <span class="error" v-if="error">{{ message }}</span>
+                required :aria-invalid="error ? 'true' : 'false'"
+                :aria-describedby="error ? 'login-error' : undefined"
+                v-bind:disabled=inProgress v-bind:class="(error) ? 'error' : ''">
+            <span class="error" id="login-error" role="alert" v-if="error">{{ message }}</span>
             <input type="submit" value="Entrar"
                 v-bind:disabled="inProgress">
         </div>
@@ -82,8 +86,7 @@ form {
   box-sizing: border-box;
 }
 
-.form-box input:focus {
-  outline: none;
+.form-box input:focus-visible {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 2px var(--color-primary-bg);
 }

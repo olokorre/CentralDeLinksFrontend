@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, computed } from 'vue';
+import { onMounted, onUnmounted, ref, computed, nextTick } from 'vue';
 import http from '@/http';
 import StoreService, { formatPrice } from '@/service/StoreService';
 import type StoreItem from '@/helper/DTOs/StoreItem';
@@ -16,6 +16,10 @@ const error = ref('');
 const copied = ref(false);
 const paid = ref(false);
 const expired = ref(false);
+
+const modalRef = ref<HTMLElement | null>(null);
+const closeButtonRef = ref<HTMLButtonElement | null>(null);
+let previouslyFocused: HTMLElement | null = null;
 
 let pollTimer: number | null = null;
 let closeTimer: number | null = null;
@@ -85,26 +89,82 @@ async function copyCode(): Promise<void> {
   }
 }
 
-onMounted(loadCheckout);
+function trapFocus(event: KeyboardEvent): void {
+  const modal = modalRef.value;
+  if (!modal) return;
+  const selector =
+    'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+  const nodes = Array.from(
+    modal.querySelectorAll<HTMLElement>(selector)
+  ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+  if (nodes.length === 0) {
+    event.preventDefault();
+    return;
+  }
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  const active = document.activeElement as HTMLElement | null;
+  if (event.shiftKey) {
+    if (active === first || !modal.contains(active)) {
+      event.preventDefault();
+      last.focus();
+    }
+  } else if (active === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    event.stopPropagation();
+    emit('close');
+    return;
+  }
+  if (event.key === 'Tab') {
+    trapFocus(event);
+  }
+}
+
+onMounted(async () => {
+  previouslyFocused = document.activeElement as HTMLElement | null;
+  document.addEventListener('keydown', onKeydown);
+  await loadCheckout();
+  await nextTick();
+  closeButtonRef.value?.focus();
+});
 
 onUnmounted(() => {
   stopPolling();
   if (closeTimer !== null) window.clearTimeout(closeTimer);
+  document.removeEventListener('keydown', onKeydown);
+  previouslyFocused?.focus();
 });
 </script>
 
 <template>
   <div class="checkout-overlay" @click.self="emit('close')">
-    <div class="checkout-modal">
-      <button class="checkout-modal__close" aria-label="Fechar" @click="emit('close')">
+    <div
+      ref="modalRef"
+      class="checkout-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="checkout-modal-title"
+    >
+      <button
+        ref="closeButtonRef"
+        class="checkout-modal__close"
+        aria-label="Fechar"
+        @click="emit('close')"
+      >
         ×
       </button>
 
-      <h2 class="checkout-modal__title">{{ item.title }}</h2>
+      <h2 id="checkout-modal-title" class="checkout-modal__title">{{ item.title }}</h2>
       <p class="checkout-modal__price">{{ formatPrice(item.priceCents) }}</p>
 
       <div v-if="inProgress" class="checkout-modal__loading">Gerando código...</div>
-      <p v-else-if="error" class="checkout-modal__error">{{ error }}</p>
+      <p v-else-if="error" class="checkout-modal__error" role="alert">{{ error }}</p>
 
       <template v-else-if="checkout">
         <p v-if="paid" class="checkout-modal__paid">Pagamento confirmado ✓</p>
