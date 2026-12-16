@@ -78,11 +78,70 @@ const mockLinks = [
       </div>
     </section>
 
+    <section class="store-preview">
+      <h2 class="store-preview__title">Personalize seu perfil</h2>
+      <p class="store-preview__subtitle">
+        Itens avulsos, pagos uma vez por Pix. Sem assinatura.
+      </p>
+      <div class="store-preview__grid">
+        <div class="store-item">
+          <span class="store-item__name">Temas (Aurora, Oceano, Grafite)</span>
+          <span class="store-item__price">R$ 9,90</span>
+        </div>
+        <div class="store-item">
+          <span class="store-item__name">Remover a marca</span>
+          <span class="store-item__price">R$ 14,90</span>
+        </div>
+        <div class="store-item">
+          <span class="store-item__name">QR code personalizado</span>
+          <span class="store-item__price">R$ 9,90</span>
+        </div>
+        <div class="store-item">
+          <span class="store-item__name">Selo de apoiador</span>
+          <span class="store-item__price">R$ 19,90</span>
+        </div>
+        <div class="store-item">
+          <span class="store-item__name">Pacote Fundador (todos os itens + temas futuros)</span>
+          <span class="store-item__price">R$ 99,90</span>
+        </div>
+      </div>
+      <p class="store-preview__note">
+        Os preços estão aqui, sem precisar entrar na conta.
+        <RouterLink to="/register" class="store-preview__link">Criar conta para comprar</RouterLink>
+      </p>
+    </section>
+
+    <section class="faq">
+      <h2 class="faq__title">Perguntas frequentes</h2>
+      <details class="faq__item">
+        <summary>Como funciona a Central de Links?</summary>
+        <p>Você cria sua conta, monta o perfil com os seus links e compartilha o endereço centraldelinks.xyz/u/seunick. Quem abrir a página vê todos os seus links num só lugar.</p>
+      </details>
+      <details class="faq__item">
+        <summary>É grátis?</summary>
+        <p>Sim. Criar a conta e publicar o perfil é grátis e sem limite de links. Os itens da Loja (temas, remover a marca, QR code, selo de apoiador e Pacote Fundador) são compras únicas e opcionais.</p>
+      </details>
+      <details class="faq__item">
+        <summary>Preciso assinar alguma coisa?</summary>
+        <p>Não. Não existe assinatura: você paga uma vez por item, se quiser, e ele fica na sua conta.</p>
+      </details>
+      <details class="faq__item">
+        <summary>Como faço para comprar um item?</summary>
+        <p>Dentro da conta, na Loja, com pagamento por Pix. O item é liberado depois da confirmação do pagamento e o recibo em PDF fica no seu histórico de compras.</p>
+      </details>
+      <details class="faq__item">
+        <summary>Onde ficam os meus dados?</summary>
+        <p>Na sua conta, e o tratamento segue a nossa <RouterLink to="/privacidade">Política de Privacidade</RouterLink>.</p>
+      </details>
+    </section>
+
     <footer class="landing-footer">
       <span class="landing-footer__text">
-        Feito com &#9829; por Central de Links
+        Feito com &#9829; por Central de Links ·
+        <RouterLink to="/novidades" class="landing-footer__link">v1.1.0</RouterLink>
       </span>
       <nav class="landing-footer__links">
+        <RouterLink to="/novidades" class="landing-footer__link">Novidades</RouterLink>
         <RouterLink to="/termos" class="landing-footer__link">Termos de uso</RouterLink>
         <RouterLink to="/privacidade" class="landing-footer__link">Privacidade</RouterLink>
         <a href="mailto:contato@pontoturno.com.br" class="landing-footer__link">Suporte</a>
@@ -307,5 +366,108 @@ const mockLinks = [
   font-size: var(--font-small);
   color: var(--color-text-muted);
   max-width: 60ch;
+}
+
+.store-preview {
+  padding: var(--space-xl) 0;
+}
+
+.store-preview__title {
+  text-align: center;
+  font-size: var(--font-title);
+  font-weight: 600;
+  margin-bottom: var(--space-xs);
+}
+
+.store-preview__subtitle {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-body-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.store-preview__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-md);
+}
+
+.store-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.store-item__name {
+  font-weight: 500;
+  color: var(--color-text);
+  font-size: var(--font-body-sm);
+}
+
+.store-item__price {
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.store-preview__note {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-body-sm);
+  margin-top: var(--space-lg);
+}
+
+.store-preview__link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.store-preview__link:hover {
+  text-decoration: underline;
+}
+
+.faq {
+  padding: var(--space-xl) 0;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.faq__title {
+  text-align: center;
+  font-size: var(--font-title);
+  font-weight: 600;
+  margin-bottom: var(--space-lg);
+}
+
+.faq__item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-sm);
+}
+
+.faq__item summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+  color: var(--color-text);
+}
+
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq__item p {
+  color: var(--color-text-secondary);
+  font-size: var(--font-body-sm);
+  line-height: 1.6;
+  margin-top: var(--space-sm);
 }
 </style>
