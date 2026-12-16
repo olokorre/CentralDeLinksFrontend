@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import configuration from '@/configuration'
 import http from '@/http'
@@ -19,6 +19,15 @@ const publicLinks = ref(0)
 const feedLinks = ref<{ description: string; url: string }[]>([])
 const copyFeedback = ref(false)
 const error = ref('')
+
+const compartilhou = ref(localStorage.getItem('onboarding_compartilhou') === '1')
+const onboardingConcluido = ref(localStorage.getItem('onboarding_concluido') === '1')
+
+const feitos = computed(() =>
+  (totalLinks.value >= 1 ? 1 : 0) +
+  (publicLinks.value >= 1 ? 1 : 0) +
+  (compartilhou.value ? 1 : 0)
+)
 
 const baseUrl = computed(() => {
   try {
@@ -70,17 +79,194 @@ async function copyPublicUrl() {
     /* silent */
   }
 }
+
+function concluirOnboarding(): void {
+  onboardingConcluido.value = true
+  localStorage.setItem('onboarding_concluido', '1')
+}
+
+function ocultarChecklist(): void {
+  concluirOnboarding()
+}
+
+function compartilharPerfil(): void {
+  copyPublicUrl()
+  localStorage.setItem('onboarding_compartilhou', '1')
+  compartilhou.value = true
+}
+
+watch(feitos, value => {
+  if (value === 3) {
+    concluirOnboarding()
+  }
+})
 </script>
 
 <template>
   <div class="home-logada">
     <p class="home-logada__greeting">
-      Olá, <strong>@{{ nick }}</strong>! Bem-vindo de volta à Central de Links.
+      <template v-if="totalLinks === 0">
+        Olá, <strong>@{{ nick }}</strong>! Bem-vindo à Central de Links. Comece por aqui:
+      </template>
+      <template v-else>
+        Olá, <strong>@{{ nick }}</strong>! Bem-vindo de volta à Central de Links.
+      </template>
     </p>
 
     <div v-if="error" class="home-logada__error">
       <span class="error">{{ error }}</span>
       <button class="btn-outline" @click="loadData">Tentar de novo</button>
+    </div>
+
+    <div v-if="!onboardingConcluido" class="onboarding">
+      <div class="onboarding__header">
+        <div>
+          <h3 class="onboarding__title">Primeiros passos</h3>
+          <p class="onboarding__subtitle">
+            Complete para aproveitar tudo da Central de Links.
+          </p>
+        </div>
+        <button class="onboarding__hide" @click="ocultarChecklist">Ocultar</button>
+      </div>
+
+      <p class="onboarding__progress">{{ feitos }} de 3 concluídos</p>
+
+      <ul class="onboarding__list">
+        <li
+          class="onboarding__step"
+          :class="{ 'onboarding__step--done': totalLinks >= 1 }"
+        >
+          <svg
+            v-if="totalLinks >= 1"
+            class="onboarding__mark"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="9" fill="var(--color-primary)" />
+            <path
+              d="M6 10.4l2.6 2.6L14 7.6"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg
+            v-else
+            class="onboarding__mark"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle
+              cx="10"
+              cy="10"
+              r="8.5"
+              fill="none"
+              stroke="var(--color-primary)"
+              stroke-width="2"
+            />
+          </svg>
+          <span class="onboarding__step-title">Crie seu primeiro link</span>
+          <RouterLink
+            v-if="totalLinks < 1"
+            to="/link"
+            class="onboarding__action"
+          >
+            Criar link
+          </RouterLink>
+        </li>
+
+        <li
+          class="onboarding__step"
+          :class="{ 'onboarding__step--done': publicLinks >= 1 }"
+        >
+          <svg
+            v-if="publicLinks >= 1"
+            class="onboarding__mark"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="9" fill="var(--color-primary)" />
+            <path
+              d="M6 10.4l2.6 2.6L14 7.6"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg
+            v-else
+            class="onboarding__mark"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle
+              cx="10"
+              cy="10"
+              r="8.5"
+              fill="none"
+              stroke="var(--color-primary)"
+              stroke-width="2"
+            />
+          </svg>
+          <span class="onboarding__step-title">Deixe um link público</span>
+          <RouterLink
+            v-if="publicLinks < 1"
+            to="/links"
+            class="onboarding__action"
+          >
+            Meus links
+          </RouterLink>
+        </li>
+
+        <li
+          class="onboarding__step"
+          :class="{ 'onboarding__step--done': compartilhou }"
+        >
+          <svg
+            v-if="compartilhou"
+            class="onboarding__mark"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="9" fill="var(--color-primary)" />
+            <path
+              d="M6 10.4l2.6 2.6L14 7.6"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg
+            v-else
+            class="onboarding__mark"
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+          >
+            <circle
+              cx="10"
+              cy="10"
+              r="8.5"
+              fill="none"
+              stroke="var(--color-primary)"
+              stroke-width="2"
+            />
+          </svg>
+          <span class="onboarding__step-title">Compartilhe seu perfil</span>
+          <button
+            v-if="!compartilhou"
+            class="onboarding__action"
+            @click="compartilharPerfil"
+          >
+            Copiar link público
+          </button>
+        </li>
+      </ul>
     </div>
 
     <div class="home-logada__actions">
@@ -266,5 +452,111 @@ async function copyPublicUrl() {
 .feed-mini-card__url {
   font-size: var(--font-small);
   word-break: break-all;
+}
+
+.onboarding {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+.onboarding__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.onboarding__title {
+  font-size: var(--font-section);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-xs);
+}
+
+.onboarding__subtitle {
+  font-size: var(--font-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.onboarding__hide {
+  background: none;
+  border: none;
+  padding: var(--space-xs) var(--space-sm);
+  min-height: 40px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-small);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.onboarding__hide:hover {
+  color: var(--color-text);
+}
+
+.onboarding__progress {
+  font-size: var(--font-small);
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-top: var(--space-md);
+  margin-bottom: var(--space-sm);
+}
+
+.onboarding__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.onboarding__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 40px;
+}
+
+.onboarding__mark {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.onboarding__step-title {
+  flex: 1;
+  font-size: var(--font-body-sm);
+  color: var(--color-text);
+}
+
+.onboarding__step--done .onboarding__step-title {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.onboarding__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font-size: var(--font-small);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.onboarding__action:hover {
+  background: var(--color-primary);
+  color: #fff;
 }
 </style>
