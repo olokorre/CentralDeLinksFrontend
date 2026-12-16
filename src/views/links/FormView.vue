@@ -118,6 +118,8 @@ if (isEditing.value) {
           placeholder="Um video muito bom"
           :disabled="inProgress"
           :class="{ error: error && !description.trim() }"
+          :aria-invalid="error && !description.trim() ? 'true' : 'false'"
+          :aria-describedby="error ? 'link-form-error' : undefined"
           autocomplete="off"
         />
       </div>
@@ -131,6 +133,8 @@ if (isEditing.value) {
           placeholder="https://www.youtube.com/watch?v=..."
           :disabled="inProgress"
           :class="{ error: error && !url.trim() }"
+          :aria-invalid="error && !url.trim() ? 'true' : 'false'"
+          :aria-describedby="error ? 'link-form-error' : undefined"
           autocomplete="off"
         />
       </div>
@@ -150,7 +154,7 @@ if (isEditing.value) {
         </p>
       </div>
 
-      <span class="error" v-if="error">{{ error }}</span>
+      <span class="error" id="link-form-error" role="alert" v-if="error">{{ error }}</span>
 
       <div class="form-view__actions">
         <button

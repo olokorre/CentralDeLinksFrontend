@@ -57,7 +57,7 @@ watch(() => props.nick, () => {
       v-if="!failed"
       class="user-avatar__img"
       :src="avatarUrl"
-      :alt="'Foto de ' + nick"
+      alt=""
       :width="size"
       :height="size"
       @error="failed = true"

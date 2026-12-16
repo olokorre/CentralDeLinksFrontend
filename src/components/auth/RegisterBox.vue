@@ -42,17 +42,23 @@ async function submitHandler(event: Event): Promise<void> {
             <label for="nick">Nome de usuário</label>
             <input type="text" name="nick" id="nick"
                 placeholder="joao" v-model="nick" required
-                minlength="3" v-bind:disabled="inProgress" v-bind:class="{ error: error }">
+                minlength="3" :aria-invalid="error ? 'true' : 'false'"
+                :aria-describedby="error ? 'register-error' : undefined"
+                v-bind:disabled="inProgress" v-bind:class="{ error: error }">
             <label for="password">Senha</label>
             <input type="password" name="password" id="password" autocomplete="new-password"
                 placeholder="******" v-model="password" required
-                minlength="6" v-bind:disabled="inProgress" v-bind:class="{ error: error }">
+                minlength="6" :aria-invalid="error ? 'true' : 'false'"
+                :aria-describedby="error ? 'register-error' : undefined"
+                v-bind:disabled="inProgress" v-bind:class="{ error: error }">
             <label for="co-password">Confirme a Senha</label>
             <input type="password" name="co-password"
                 id="co-password" autocomplete="new-password" placeholder="******"
                 v-model="coPassword" required minlength="6"
+                :aria-invalid="error ? 'true' : 'false'"
+                :aria-describedby="error ? 'register-error' : undefined"
                 v-bind:disabled="inProgress" v-bind:class="{ error: error }">
-            <span class="error" v-if="error">{{ message }}</span>
+            <span class="error" id="register-error" role="alert" v-if="error">{{ message }}</span>
             <input type="submit" value="Criar" v-bind:disabled="inProgress">
         </div>
     </form>
@@ -88,8 +94,7 @@ form {
   box-sizing: border-box;
 }
 
-.form-box input:focus {
-  outline: none;
+.form-box input:focus-visible {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 2px var(--color-primary-bg);
 }

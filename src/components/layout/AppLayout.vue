@@ -59,12 +59,14 @@ function handleSearch(e: Event) {
 
 <template>
   <div class="app-layout">
+    <a href="#main" class="skip-link">Pular para o conteúdo</a>
+
     <aside class="sidebar">
       <div class="sidebar__header">
         <h2 class="sidebar__logo">Central de Links</h2>
       </div>
 
-      <nav class="sidebar__nav">
+      <nav class="sidebar__nav" aria-label="Navegação principal">
         <RouterLink to="/inicio" class="sidebar__link">
           <SideIcon name="home" class="sidebar__link-icon" />
           Início
@@ -108,29 +110,29 @@ function handleSearch(e: Event) {
       </div>
     </aside>
 
-    <div class="mobile-bottom-bar">
-      <RouterLink to="/inicio" class="bottom-bar__link" title="Início">
+    <nav class="mobile-bottom-bar" aria-label="Navegação principal">
+      <RouterLink to="/inicio" class="bottom-bar__link" aria-label="Início" title="Início">
         <SideIcon name="home" />
       </RouterLink>
-      <RouterLink to="/links" class="bottom-bar__link" title="Links">
+      <RouterLink to="/links" class="bottom-bar__link" aria-label="Meus links" title="Links">
         <SideIcon name="links" />
       </RouterLink>
-      <RouterLink to="/feed" class="bottom-bar__link" title="Feed">
+      <RouterLink to="/feed" class="bottom-bar__link" aria-label="Feed" title="Feed">
         <SideIcon name="feed" />
       </RouterLink>
-      <RouterLink to="/pessoas" class="bottom-bar__link" title="Pessoas">
+      <RouterLink to="/pessoas" class="bottom-bar__link" aria-label="Pessoas" title="Pessoas">
         <SideIcon name="pessoas" />
       </RouterLink>
-      <RouterLink to="/explorar" class="bottom-bar__link" title="Explorar">
+      <RouterLink to="/explorar" class="bottom-bar__link" aria-label="Explorar" title="Explorar">
         <SideIcon name="explorar" />
       </RouterLink>
-      <RouterLink to="/loja" class="bottom-bar__link" title="Loja">
+      <RouterLink to="/loja" class="bottom-bar__link" aria-label="Loja" title="Loja">
         <SideIcon name="loja" />
       </RouterLink>
-      <RouterLink to="/perfil" class="bottom-bar__link" title="Perfil">
+      <RouterLink to="/perfil" class="bottom-bar__link" aria-label="Meu perfil" title="Perfil">
         <SideIcon name="perfil" />
       </RouterLink>
-    </div>
+    </nav>
 
     <div class="main-area">
       <header class="topbar">
@@ -142,6 +144,7 @@ function handleSearch(e: Event) {
               class="topbar__search"
               type="text"
               placeholder="Buscar pessoas..."
+              aria-label="Buscar pessoas"
               @keyup.enter="handleSearch"
             />
           </div>
@@ -155,7 +158,7 @@ function handleSearch(e: Event) {
         </div>
       </header>
 
-      <main class="content">
+      <main id="main" class="content" tabindex="-1">
         <RouterView />
       </main>
     </div>
@@ -167,6 +170,24 @@ function handleSearch(e: Event) {
 .app-layout {
   display: flex;
   min-height: 100vh;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: var(--space-sm);
+  top: var(--space-sm);
 }
 
 .sidebar {
@@ -339,9 +360,9 @@ function handleSearch(e: Event) {
   color: var(--color-text);
 }
 
-.topbar__search:focus {
-  outline: none;
-  box-shadow: none;
+.topbar__search:focus-visible {
+  outline: 2px solid var(--color-accent, #7c5cff);
+  outline-offset: 2px;
 }
 
 .topbar__avatar {
@@ -423,6 +444,8 @@ function handleSearch(e: Event) {
     display: flex;
     align-items: center;
     justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .bottom-bar__link.router-link-active,

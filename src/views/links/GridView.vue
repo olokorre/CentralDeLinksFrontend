@@ -114,6 +114,7 @@ loadLinks();
         type="text"
         class="grid-view__search"
         placeholder="Buscar por descrição ou URL..."
+        aria-label="Buscar links"
         v-model="search"
         autocomplete="off"
       />

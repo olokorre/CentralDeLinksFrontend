@@ -14,7 +14,7 @@
 
   --color-text: #1a1a1a;
   --color-text-secondary: #666666;
-  --color-text-muted: #999999;
+  --color-text-muted: #6b6b6b;
 
   --color-border: #e0e0e0;
   --color-border-hover: #cccccc;
@@ -127,13 +127,26 @@ textarea {
   min-height: 40px;
 }
 
-button:focus,
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent, #7c5cff);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-bg);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
 }
 
 button {

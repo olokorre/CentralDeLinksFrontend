@@ -194,7 +194,7 @@ onMounted(load);
       description="Ajuste sua bio e veja como seu perfil público aparece"
     />
 
-    <p v-if="error" class="error">{{ error }}</p>
+    <p v-if="error" id="edit-profile-error" class="error" role="alert">{{ error }}</p>
 
     <div v-if="inProgress" class="edit-profile__loading">Carregando...</div>
 
@@ -211,6 +211,8 @@ onMounted(load);
               class="edit-profile__file-input"
               type="file"
               accept="image/png,image/jpeg,image/webp"
+              :aria-invalid="avatarError ? 'true' : 'false'"
+              :aria-describedby="avatarError ? 'avatar-error' : undefined"
               @change="onFileChange"
             />
             <span class="edit-profile__hint">PNG, JPEG ou WebP de até 2MB.</span>
@@ -230,8 +232,8 @@ onMounted(load);
             {{ savingAvatar ? 'Salvando...' : 'Salvar foto' }}
           </button>
         </div>
-        <p v-if="avatarError" class="error">{{ avatarError }}</p>
-        <p v-if="avatarSuccess" class="edit-profile__success">{{ avatarSuccess }}</p>
+        <p v-if="avatarError" id="avatar-error" class="error" role="alert">{{ avatarError }}</p>
+        <p v-if="avatarSuccess" class="edit-profile__success" role="status">{{ avatarSuccess }}</p>
       </div>
 
       <div class="edit-profile__section">
@@ -243,6 +245,7 @@ onMounted(load);
             maxlength="280"
             placeholder="Escreva sua bio"
             aria-label="Editar bio"
+            :aria-describedby="error ? 'edit-profile-error' : undefined"
           />
           <button class="edit-profile__bio-save" :disabled="savingBio" @click="saveBio">
             {{ savingBio ? 'Salvando...' : 'Salvar' }}
@@ -311,8 +314,8 @@ onMounted(load);
             >Ver na loja</RouterLink>
           </div>
         </div>
-        <p v-if="themeSuccess" class="edit-profile__success">{{ themeSuccess }}</p>
-        <p v-if="themeError" class="error">{{ themeError }}</p>
+        <p v-if="themeSuccess" class="edit-profile__success" role="status">{{ themeSuccess }}</p>
+        <p v-if="themeError" class="error" role="alert">{{ themeError }}</p>
       </div>
 
       <div class="edit-profile__section">

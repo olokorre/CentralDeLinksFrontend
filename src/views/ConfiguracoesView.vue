@@ -139,6 +139,8 @@ async function confirmarExclusao(): Promise<void> {
             type="password"
             v-model="currentPassword"
             autocomplete="current-password"
+            :aria-invalid="passwordError ? 'true' : 'false'"
+            :aria-describedby="passwordError ? 'password-error' : undefined"
           />
         </div>
         <div class="configuracoes__field">
@@ -148,6 +150,8 @@ async function confirmarExclusao(): Promise<void> {
             type="password"
             v-model="newPassword"
             autocomplete="new-password"
+            :aria-invalid="passwordError ? 'true' : 'false'"
+            :aria-describedby="passwordError ? 'password-error' : undefined"
           />
         </div>
         <div class="configuracoes__field">
@@ -157,13 +161,15 @@ async function confirmarExclusao(): Promise<void> {
             type="password"
             v-model="confirmPassword"
             autocomplete="new-password"
+            :aria-invalid="passwordError ? 'true' : 'false'"
+            :aria-describedby="passwordError ? 'password-error' : undefined"
           />
         </div>
         <button type="submit" :disabled="changingPassword">
           {{ changingPassword ? 'Alterando...' : 'Alterar senha' }}
         </button>
-        <p v-if="passwordError" class="error">{{ passwordError }}</p>
-        <p v-if="passwordSuccess" class="success">{{ passwordSuccess }}</p>
+        <p v-if="passwordError" id="password-error" class="error" role="alert">{{ passwordError }}</p>
+        <p v-if="passwordSuccess" class="success" role="status">{{ passwordSuccess }}</p>
       </form>
     </div>
 
@@ -181,8 +187,8 @@ async function confirmarExclusao(): Promise<void> {
       >
         {{ exportingData ? 'Exportando...' : 'Exportar meus dados' }}
       </button>
-      <p v-if="dadosMessage" class="success">{{ dadosMessage }}</p>
-      <p v-if="dadosError" class="error">{{ dadosError }}</p>
+      <p v-if="dadosMessage" class="success" role="status">{{ dadosMessage }}</p>
+      <p v-if="dadosError" id="dados-error" class="error" role="alert">{{ dadosError }}</p>
     </div>
 
     <div class="configuracoes__section configuracoes__danger-zone">
@@ -205,7 +211,10 @@ async function confirmarExclusao(): Promise<void> {
           type="password"
           v-model="deletePassword"
           placeholder="Digite sua senha"
+          aria-label="Digite sua senha"
           autocomplete="current-password"
+          :aria-invalid="deleteError ? 'true' : 'false'"
+          :aria-describedby="deleteError ? 'delete-error' : undefined"
         />
         <div class="configuracoes__delete-actions">
           <button
@@ -224,7 +233,7 @@ async function confirmarExclusao(): Promise<void> {
             Cancelar
           </button>
         </div>
-        <p v-if="deleteError" class="error">{{ deleteError }}</p>
+        <p v-if="deleteError" id="delete-error" class="error" role="alert">{{ deleteError }}</p>
       </div>
     </div>
   </section>
