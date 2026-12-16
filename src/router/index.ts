@@ -39,6 +39,11 @@ const router = createRouter({
           path: 'privacidade',
           name: 'privacidade',
           component: () => import('../views/legal/PrivacidadeView.vue')
+        },
+        {
+          path: 'novidades',
+          name: 'novidades',
+          component: () => import('../views/legal/NovidadesView.vue')
         }
       ]
     },
