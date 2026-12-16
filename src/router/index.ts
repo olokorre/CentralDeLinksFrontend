@@ -29,6 +29,16 @@ const router = createRouter({
           path: 'register',
           name: 'Register',
           component: () => import('../views/auth/RegisterView.vue')
+        },
+        {
+          path: 'termos',
+          name: 'termos',
+          component: () => import('../views/legal/TermosView.vue')
+        },
+        {
+          path: 'privacidade',
+          name: 'privacidade',
+          component: () => import('../views/legal/PrivacidadeView.vue')
         }
       ]
     },

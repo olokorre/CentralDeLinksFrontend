@@ -82,6 +82,14 @@ const mockLinks = [
       <span class="landing-footer__text">
         Feito com &#9829; por Central de Links
       </span>
+      <nav class="landing-footer__links">
+        <RouterLink to="/termos" class="landing-footer__link">Termos de uso</RouterLink>
+        <RouterLink to="/privacidade" class="landing-footer__link">Privacidade</RouterLink>
+        <a href="mailto:contato@pontoturno.com.br" class="landing-footer__link">Suporte</a>
+      </nav>
+      <span class="landing-footer__legal">
+        53.068.459 ANDREI RUAN STEFFENS · CNPJ 53.068.459/0001-93 · Rua José Lolatto, 25, São Miguel · Concórdia/SC · CEP 89711-006
+      </span>
     </footer>
   </div>
 </template>
@@ -265,13 +273,39 @@ const mockLinks = [
   text-align: center;
   padding: var(--space-lg) 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .landing-footer__text {
   font-size: var(--font-small);
   color: var(--color-text-muted);
+}
+
+.landing-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.landing-footer__link {
+  font-size: var(--font-small);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.landing-footer__link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.landing-footer__legal {
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+  max-width: 60ch;
 }
 </style>
