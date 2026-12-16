@@ -107,4 +107,13 @@ export default class UserService {
         return response.data.avatarVersion;
     }
 
+    async exportarDados(): Promise<Blob> {
+        const response = await this.http.get('/auth/export', { responseType: 'blob' });
+        return response.data;
+    }
+
+    async excluirConta(senha: string): Promise<void> {
+        await this.http.delete('/auth/me', { data: { senha } });
+    }
+
 }

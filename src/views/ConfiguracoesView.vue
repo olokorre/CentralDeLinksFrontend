@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import http from '@/http';
 import UserService from '@/service/UserService';
+import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/layout/PageHeader.vue';
 
 const userService = new UserService(http);
@@ -52,6 +53,64 @@ async function changePassword(): Promise<void> {
     passwordError.value = 'Erro ao alterar senha. Verifique a senha atual e tente novamente.';
   } finally {
     changingPassword.value = false;
+  }
+}
+
+const dadosMessage = ref('');
+const dadosError = ref('');
+const exportingData = ref(false);
+
+async function exportarDados(): Promise<void> {
+  dadosMessage.value = '';
+  dadosError.value = '';
+  exportingData.value = true;
+  try {
+    const blob = await userService.exportarDados();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'central-de-links-dados.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    dadosMessage.value = 'Dados exportados.';
+  } catch {
+    dadosError.value = 'Erro ao exportar dados.';
+  } finally {
+    exportingData.value = false;
+  }
+}
+
+const showDeleteBlock = ref(false);
+const deletePassword = ref('');
+const deleteError = ref('');
+const deleting = ref(false);
+
+function revelarExclusao(): void {
+  showDeleteBlock.value = true;
+  deleteError.value = '';
+}
+
+function cancelarExclusao(): void {
+  showDeleteBlock.value = false;
+  deletePassword.value = '';
+  deleteError.value = '';
+}
+
+async function confirmarExclusao(): Promise<void> {
+  deleteError.value = '';
+  if (!deletePassword.value) {
+    deleteError.value = 'Digite sua senha.';
+    return;
+  }
+  deleting.value = true;
+  try {
+    await userService.excluirConta(deletePassword.value);
+    useAuthStore().clearToken();
+    window.location.href = '/';
+  } catch {
+    deleteError.value = 'Senha incorreta.';
+  } finally {
+    deleting.value = false;
   }
 }
 </script>
@@ -108,15 +167,65 @@ async function changePassword(): Promise<void> {
       </form>
     </div>
 
+    <div class="configuracoes__section">
+      <h2>Seus dados</h2>
+      <p class="configuracoes__section-desc">
+        Baixe uma cópia dos dados da sua conta.
+      </p>
+      <button
+        id="btn-exportar-dados"
+        class="configuracoes__export-btn"
+        type="button"
+        :disabled="exportingData"
+        @click="exportarDados"
+      >
+        {{ exportingData ? 'Exportando...' : 'Exportar meus dados' }}
+      </button>
+      <p v-if="dadosMessage" class="success">{{ dadosMessage }}</p>
+      <p v-if="dadosError" class="error">{{ dadosError }}</p>
+    </div>
+
     <div class="configuracoes__section configuracoes__danger-zone">
       <h2>Excluir conta</h2>
       <p class="configuracoes__danger-desc">
-        Excluir sua conta remove todos os dados. Esta ação não pode ser desfeita.
+        Sua conta será anonimizada e você não poderá mais entrar. Seus links serão apagados e os recibos fiscais já emitidos permanecem guardados por obrigação legal.
       </p>
-      <button class="configuracoes__delete-btn" disabled>
+      <button
+        class="configuracoes__delete-btn"
+        id="btn-excluir-conta"
+        type="button"
+        @click="revelarExclusao"
+      >
         Excluir minha conta
-        <span class="configuracoes__soon">Em breve</span>
       </button>
+
+      <div v-if="showDeleteBlock" class="configuracoes__delete-block">
+        <input
+          id="excluir-senha"
+          type="password"
+          v-model="deletePassword"
+          placeholder="Digite sua senha"
+          autocomplete="current-password"
+        />
+        <div class="configuracoes__delete-actions">
+          <button
+            id="btn-confirmar-exclusao"
+            type="button"
+            :disabled="deleting"
+            @click="confirmarExclusao"
+          >
+            {{ deleting ? 'Excluindo...' : 'Confirmar exclusão' }}
+          </button>
+          <button
+            id="btn-cancelar-exclusao"
+            type="button"
+            @click="cancelarExclusao"
+          >
+            Cancelar
+          </button>
+        </div>
+        <p v-if="deleteError" class="error">{{ deleteError }}</p>
+      </div>
     </div>
   </section>
 </template>
@@ -211,10 +320,69 @@ async function changePassword(): Promise<void> {
   cursor: not-allowed;
 }
 
-.configuracoes__soon {
-  font-size: var(--font-small);
-  font-weight: 400;
-  opacity: 0.8;
+.configuracoes__export-btn {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: var(--font-body-sm);
+  cursor: pointer;
+}
+
+.configuracoes__export-btn:hover {
+  background: var(--color-primary-bg);
+}
+
+.configuracoes__export-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.configuracoes__delete-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  max-width: 360px;
+}
+
+.configuracoes__delete-block input {
+  min-height: 40px;
+  font-size: var(--font-body-sm);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.configuracoes__delete-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.configuracoes__delete-actions button {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#btn-confirmar-exclusao {
+  background: #e53935;
+  color: #fff;
+  border: none;
+}
+
+#btn-confirmar-exclusao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#btn-cancelar-exclusao {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border, #ccc);
 }
 
 .error {
