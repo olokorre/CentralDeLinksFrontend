@@ -141,6 +141,7 @@ const mockLinks = [
         <RouterLink to="/novidades" class="landing-footer__link">v1.1.0</RouterLink>
       </span>
       <nav class="landing-footer__links">
+        <RouterLink to="/ajuda" class="landing-footer__link">Ajuda</RouterLink>
         <RouterLink to="/novidades" class="landing-footer__link">Novidades</RouterLink>
         <RouterLink to="/termos" class="landing-footer__link">Termos de uso</RouterLink>
         <RouterLink to="/privacidade" class="landing-footer__link">Privacidade</RouterLink>
