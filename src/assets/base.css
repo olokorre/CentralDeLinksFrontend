@@ -1,12 +1,19 @@
 :root {
-  --green: hsla(160, 100%, 37%, 1);
-  --green-light: hsla(160, 100%, 45%, 1);
-  --green-dark: hsla(160, 80%, 20%, 1);
+  /* Identidade 20/12: violeta #8B5CF6 (apoio rosa #EC4899) no lugar do verde. */
+  --violet: #8B5CF6;
+  --violet-light: #A78BFA;
+  --violet-dark: #7C3AED;
+  --pink: #EC4899;
+  /* aliases legados (componentes antigos usam --green*) */
+  --green: var(--violet);
+  --green-light: var(--violet-light);
+  --green-dark: #6D28D9;
 
-  --color-primary: hsla(160, 100%, 26%, 1);
-  --color-primary-hover: hsla(160, 100%, 22%, 1);
-  --color-primary-bg: hsla(160, 100%, 37%, 0.1);
+  --color-primary: #7C3AED;
+  --color-primary-hover: #6D28D9;
+  --color-primary-bg: rgba(139, 92, 246, 0.12);
   --color-primary-fg: #ffffff;
+  --color-link: #7C3AED;
 
   --color-bg: #ffffff;
   --color-bg-soft: #f5f5f5;
@@ -20,10 +27,10 @@
   --color-border: #e0e0e0;
   --color-border-hover: #cccccc;
 
-  --color-sidebar-bg: #1a2e1f;
-  --color-sidebar-text: #c8e6c9;
-  --color-sidebar-active: var(--green);
-  --color-sidebar-hover: hsla(160, 30%, 20%, 1);
+  --color-sidebar-bg: #0a1220;
+  --color-sidebar-text: #dce1eb;
+  --color-sidebar-active: var(--violet);
+  --color-sidebar-hover: rgba(139, 92, 246, 0.16);
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -57,26 +64,27 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-primary: var(--green-light);
-    --color-primary-hover: hsla(160, 100%, 55%, 1);
-    --color-primary-bg: hsla(160, 100%, 37%, 0.15);
-    --color-primary-fg: #0b141a;
+    --color-primary: #7C3AED;
+    --color-primary-hover: #8B5CF6;
+    --color-primary-bg: rgba(139, 92, 246, 0.18);
+    --color-primary-fg: #ffffff;
+    --color-link: #A78BFA;
 
-    --color-bg: #141414;
-    --color-bg-soft: #1d1d1d;
-    --color-bg-mute: #2a2a2a;
-    --color-surface: #1d1d1d;
+    --color-bg: #0a1220;
+    --color-bg-soft: #111c2e;
+    --color-bg-mute: #1e2b42;
+    --color-surface: #111c2e;
 
-    --color-text: #e8e8e8;
-    --color-text-secondary: #b3bcb3;
-    --color-text-muted: #8a938a;
+    --color-text: #dce1eb;
+    --color-text-secondary: #9fb0c9;
+    --color-text-muted: #7c8aa3;
 
-    --color-border: #3a3a3a;
-    --color-border-hover: #555555;
+    --color-border: #22304a;
+    --color-border-hover: #33456b;
 
-    --color-sidebar-bg: #0f1f13;
-    --color-sidebar-text: #b7dcb9;
-    --color-sidebar-active: var(--green-light);
+    --color-sidebar-bg: #0a1220;
+    --color-sidebar-text: #dce1eb;
+    --color-sidebar-active: var(--violet-light);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
@@ -106,7 +114,7 @@ body {
 
 a {
   text-decoration: none;
-  color: var(--color-primary);
+  color: var(--color-link, var(--color-primary));
   transition: color 0.2s;
 }
 
