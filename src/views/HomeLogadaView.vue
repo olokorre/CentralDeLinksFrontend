@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import configuration from '@/configuration'
+import { buildPublicProfileUrl } from '@/helper/publicUrl'
 import http from '@/http'
 import UserService from '@/service/UserService'
 import LinkService from '@/service/LinkService'
@@ -29,15 +29,7 @@ const feitos = computed(() =>
   (compartilhou.value ? 1 : 0)
 )
 
-const baseUrl = computed(() => {
-  try {
-    return new URL(configuration.baseUrl).origin
-  } catch {
-    return configuration.baseUrl
-  }
-})
-
-const publicProfileUrl = computed(() => `${baseUrl.value}/u/${nick.value}`)
+const publicProfileUrl = computed(() => buildPublicProfileUrl(nick.value))
 
 async function loadData(): Promise<void> {
   error.value = ''

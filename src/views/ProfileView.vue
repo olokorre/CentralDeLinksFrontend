@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth';
 import EmptyState from '@/components/layout/EmptyState.vue';
 import UserAvatar from '@/components/user/UserAvatar.vue';
 import QRCode from 'qrcode';
+import { buildPublicProfileUrl } from '@/helper/publicUrl';
 
 const route = useRoute();
 const router = useRouter();
@@ -34,9 +35,7 @@ const themeClass = computed(() =>
   theme.value && theme.value !== 'default' ? `theme-${theme.value}` : ''
 );
 
-const publicUrl = computed(() =>
-  `${window.location.origin}/u/${nick.value}`
-);
+const publicUrl = computed(() => buildPublicProfileUrl(nick.value));
 
 const myNick = ref<string | null>(authStore.nick);
 

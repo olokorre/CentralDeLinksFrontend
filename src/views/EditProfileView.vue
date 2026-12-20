@@ -8,6 +8,7 @@ import PageHeader from '@/components/layout/PageHeader.vue';
 import UserAvatar from '@/components/user/UserAvatar.vue';
 import { bumpAvatarVersion } from '@/stores/avatar';
 import type PublicProfileData from '@/helper/DTOs/PublicProfileData';
+import { buildPublicProfileUrl } from '@/helper/publicUrl';
 
 const userService = new UserService(http);
 const storeService = new StoreService(http);
@@ -60,7 +61,7 @@ async function selectTheme(key: string): Promise<void> {
   }
 }
 
-const publicUrl = computed(() => `${window.location.origin}/u/${nick.value}`);
+const publicUrl = computed(() => buildPublicProfileUrl(nick.value));
 
 async function load(): Promise<void> {
   inProgress.value = true;
