@@ -292,6 +292,41 @@ watch(feitos, value => {
       </div>
     </div>
 
+    <div class="home-logada__extensao">
+      <div class="extensao-card">
+        <div class="extensao-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect
+              x="2"
+              y="4"
+              width="20"
+              height="16"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+            <path d="M2 8h20" stroke="currentColor" stroke-width="1.8" />
+            <path
+              d="M12 11v6M9 14h6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div class="extensao-card__body">
+          <h3 class="extensao-card__title">Salve páginas em um clique</h3>
+          <p class="extensao-card__text">
+            Instale a extensão do navegador e adicione a página atual à sua
+            Central sem abrir o site.
+          </p>
+        </div>
+        <RouterLink to="/extensao" class="extensao-card__cta">
+          Ver extensão
+        </RouterLink>
+      </div>
+    </div>
+
     <div v-if="feedLinks.length" class="home-logada__feed">
       <h3 class="home-logada__feed-title">Últimos do feed</h3>
       <div
@@ -444,6 +479,69 @@ watch(feitos, value => {
 .feed-mini-card__url {
   font-size: var(--font-small);
   word-break: break-all;
+}
+
+.home-logada__extensao {
+  margin-bottom: var(--space-xl);
+}
+
+.extensao-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  background: var(--color-primary-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.extensao-card__icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.extensao-card__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.extensao-card__body {
+  flex: 1;
+  min-width: 200px;
+}
+
+.extensao-card__title {
+  font-size: var(--font-body);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-xs);
+}
+
+.extensao-card__text {
+  font-size: var(--font-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.extensao-card__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: var(--font-body-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.extensao-card__cta:hover {
+  background: var(--color-primary-hover);
+  color: #fff;
 }
 
 .onboarding {

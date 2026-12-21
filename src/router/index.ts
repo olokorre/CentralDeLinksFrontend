@@ -49,6 +49,11 @@ const router = createRouter({
           path: 'ajuda',
           name: 'ajuda',
           component: () => import('../views/legal/AjudaView.vue')
+        },
+        {
+          path: 'extensao',
+          name: 'extensao',
+          component: () => import('../views/ExtensaoView.vue')
         }
       ]
     },
