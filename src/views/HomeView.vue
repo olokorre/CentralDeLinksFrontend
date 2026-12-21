@@ -111,6 +111,41 @@ const mockLinks = [
       </p>
     </section>
 
+    <section class="extension">
+      <div class="extension__card">
+        <div class="extension__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect
+              x="2"
+              y="4"
+              width="20"
+              height="16"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+            <path d="M2 8h20" stroke="currentColor" stroke-width="1.8" />
+            <path
+              d="M12 11v6M9 14h6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div class="extension__body">
+          <h2 class="extension__title">Leve a Central com você</h2>
+          <p class="extension__text">
+            Salve qualquer página na sua Central em um clique, sem abrir o
+            site. Extensão para Chrome, Edge e Brave.
+          </p>
+        </div>
+        <RouterLink to="/extensao" class="extension__cta">
+          Ver extensão
+        </RouterLink>
+      </div>
+    </section>
+
     <section class="faq">
       <h2 class="faq__title">Perguntas frequentes</h2>
       <details class="faq__item">
@@ -143,6 +178,7 @@ const mockLinks = [
       <nav class="landing-footer__links">
         <RouterLink to="/ajuda" class="landing-footer__link">Ajuda</RouterLink>
         <RouterLink to="/novidades" class="landing-footer__link">Novidades</RouterLink>
+        <RouterLink to="/extensao" class="landing-footer__link">Extensão</RouterLink>
         <RouterLink to="/termos" class="landing-footer__link">Termos de uso</RouterLink>
         <RouterLink to="/privacidade" class="landing-footer__link">Privacidade</RouterLink>
         <a href="mailto:contato@pontoturno.com.br" class="landing-footer__link">Suporte</a>
@@ -431,6 +467,71 @@ const mockLinks = [
 
 .store-preview__link:hover {
   text-decoration: underline;
+}
+
+.extension {
+  padding: var(--space-xl) 0;
+}
+
+.extension__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  max-width: 760px;
+  margin: 0 auto;
+  background: var(--color-primary-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.extension__icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.extension__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.extension__body {
+  flex: 1;
+  min-width: 220px;
+}
+
+.extension__title {
+  font-size: var(--font-section);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-xs);
+}
+
+.extension__text {
+  font-size: var(--font-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.extension__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: var(--font-body-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.extension__cta:hover {
+  background: var(--color-primary-hover);
+  color: #fff;
 }
 
 .faq {
