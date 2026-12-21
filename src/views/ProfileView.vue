@@ -283,14 +283,14 @@ async function toggleFollow(): Promise<void> {
 }
 
 .theme-aurora {
-  --color-primary: #7c3aed;
-  --color-primary-hover: #6d28d9;
-  --color-primary-bg: rgba(124, 58, 237, 0.12);
-  --color-bg: #faf7ff;
+  --color-primary: #db2777;
+  --color-primary-hover: #be185d;
+  --color-primary-bg: rgba(219, 39, 119, 0.12);
+  --color-bg: #fdf2f8;
   --color-surface: #ffffff;
   --color-text: #1a1a1a;
   --color-text-secondary: #5b5b66;
-  --color-border: #e6e0f5;
+  --color-border: #f5d0e0;
 }
 
 .theme-oceano {

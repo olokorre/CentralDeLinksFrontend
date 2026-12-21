@@ -519,8 +519,8 @@ onMounted(load);
 }
 
 .edit-profile__theme-swatch--aurora {
-  background: linear-gradient(135deg, #ede9fe, #c4b5fd);
-  color: #4c1d95;
+  background: linear-gradient(135deg, #fce7f3, #f9a8d4);
+  color: #831843;
 }
 
 .edit-profile__theme-swatch--oceano {
